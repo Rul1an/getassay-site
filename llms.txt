@@ -9,17 +9,28 @@ With an explicit tool allowlist, the enforcing wrapper rejects unlisted tools. O
 - [README](https://github.com/Rul1an/assay/blob/main/README.md): overview, quickstart, enforce/prove/stay-honest model
 - [OWASP MCP Top 10 mapping](https://github.com/Rul1an/assay/blob/main/docs/security/OWASP-MCP-TOP10-MAPPING.md): per-risk mapping of the gate and the evidence layer
 - [MCP quickstart](https://github.com/Rul1an/assay/tree/main/examples/mcp-quickstart): check a tool call to a local stdio mock
+- [MCP Quick Start guide](https://github.com/Rul1an/assay/blob/main/docs/mcp/quickstart.md): wrap your own stdio server, client configuration for Cursor, Claude Desktop, Windsurf and Zed, policy format, decision log
+- [Editor MCP recipe](https://github.com/Rul1an/assay/blob/main/docs/guides/editor-mcp-recipe.md): Claude Code, Cursor and Codex, plus a Filesystem-server trial that needs no repository checkout
 - [CI guide](https://github.com/Rul1an/assay/blob/main/docs/guides/github-action.md): PR gates, SARIF, evidence artifacts
 
 ## Install
 
-- Rust CLI: `cargo install assay-cli` (the crate is assay-cli; the unrelated crate named assay is a test macro by another author)
-- Python SDK: `pip install assay-it`
+- CLI binary (Linux, macOS): `curl -fsSL https://getassay.dev/install.sh | sh`, then `assay --version`
+- Rust CLI from source: `cargo install assay-cli` (the crate is assay-cli; the unrelated crate named assay is a test macro by another author)
+- Python SDK: `pip install assay-it`. CPython 3.12, 3.13, and 3.14 on macOS x86_64/arm64 and Linux x86_64; other interpreters and platforms are not claimed.
 - GitHub Action: https://github.com/marketplace/actions/assay-ai-agent-security
 - MCP registry: io.github.Rul1an/assay-mcp-server
+
+## Gate an MCP server
+
+- Policy file `policy.yaml`: `version: "2.0"`, a `name`, a `tools.allow` list, and optionally a JSON Schema per tool under `schemas`. A tool allowed by name without a schema is forwarded with warning `E_TOOL_UNCONSTRAINED`.
+- Run the server through the wrapper: `assay mcp wrap --policy policy.yaml --verbose -- <your-mcp-server-command>`. Pass `--policy` explicitly; the default is `assay.yaml` in the current directory.
+- `--verbose` prints one line per decision to stderr, for example `[assay] ALLOW get_time` and `[assay] DENY write_file (reason: Tool is not in the allowlist)`.
+- Keep the decisions: add `--decision-log decisions.ndjson --event-source assay://<org>/<app>`. The log needs both flags.
+- For privileged actions checked against a declared allowance and an approved manifest, use `assay-mcp-server proxy-enforce`; see [privileged-action-gate](https://github.com/Rul1an/assay/tree/main/examples/privileged-action-gate).
 
 ## Ecosystem
 
 - [observed-effect-v0](https://github.com/Rul1an/observed-effect-v0): bounded, recomputable observed-effect evidence records with neutral carriers
 - [gateway-evidence-replay](https://github.com/Rul1an/gateway-evidence-replay): deterministic offline replay verifier for gateway-path evidence
-- [RGE-Bench](https://github.com/rge-bench/rge-bench): neutral, externally reproduced conformance kit for evidence reviewability
+- [RGE-Bench](https://github.com/rge-bench/rge-bench): a conformance kit for evidence reviewability, maintained separately under its own machine-checked neutrality guard. Reproduction there is **digest-scoped and does not carry forward**: the v1 71-vector digest `sha256:e769822bc6c9e31085da7b1a17b163b9747fe0d04314fbb8685d4e612087c7cb` and the historical v2 digest `sha256:ba0e3795d75c788fa48313ab462493f22d78759851d1b3275d8117051bb22fd0` (95 vectors) each carry one reported **independent implementation** by a second author on a different stack. JM-Lab reported the v2 95/95 reproduction on 2026-08-24, from the contract text and author-supplied inputs without reading `expected`. Neither reproduction transfers to the current 104-vector v3 candidate digest `sha256:93f8ae9654eb5a16dee28d882087669cae5183e02e116ba1e8071a30594cfb6a`, which the record lists as unreproduced. See its [REPRODUCTIONS.md](https://github.com/rge-bench/rge-bench/blob/main/REPRODUCTIONS.md).
