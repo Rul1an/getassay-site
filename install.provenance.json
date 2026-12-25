@@ -1,8 +1,8 @@
 {
   "schema": "getassay.installer_provenance.v1",
   "source_repo": "Rul1an/assay",
-  "source_commit": "60640949c43db5f2ecbd3162a18d0e9433d72219",
+  "source_commit": "4d18655fb115bcf3b12749f23a0d90ed42c9fba1",
   "source_path": "scripts/install.sh",
   "target_path": "install.sh",
-  "sha256": "ae1c510c700899724907c83244197783d784ed32605ce65929eddfe0c1626632"
+  "sha256": "23177e7c88f08a5d05f8f5bc5c930ef99e0f8afea232dac7aba7309819e2a0c7"
 }
