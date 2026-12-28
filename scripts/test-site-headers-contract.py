@@ -64,6 +64,12 @@ def main() -> None:
 
 
 def check_policy(html: str, policy: str) -> None:
+    digest = hashlib.sha256((ROOT / "assets/appearance.js").read_bytes()).digest()
+    sri = "sha256-" + base64.b64encode(digest).decode()
+    script = f'<script src="/assets/appearance.js" integrity="{sri}"></script>'
+    assert html.count(script) == 1, "theme script must match its integrity pin"
+    assert '<select id="theme" aria-label="Theme"' in html
+    metadata = html.replace(script, "")
     required = {
         "default-src 'none'",
         "base-uri 'none'",
@@ -74,7 +80,7 @@ def check_policy(html: str, policy: str) -> None:
         "img-src 'self' data:",
         "media-src 'self'",
         "object-src 'none'",
-        f"script-src {inline_hash(html, 'script')}",
+        f"script-src {inline_hash(metadata, 'script')} '{sri}'",
         f"style-src {inline_hash(html, 'style')}",
         "upgrade-insecure-requests",
         "worker-src 'none'",

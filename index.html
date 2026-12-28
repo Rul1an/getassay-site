@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/assets/appearance.js" integrity="sha256-mSGqTP/UE3gZoFC3Nb69sMLc8v1O67Miz30Q5I7aPpw="></script>
     <title>Assay – Open-source MCP policy enforcement and verifiable evidence</title>
     <meta name="description"
         content="Use Assay to block unwanted MCP tool calls in Claude Code, Codex and Cursor. Detect changed tool definitions and verify recorded decisions offline.">
@@ -41,11 +42,10 @@
         }
 
         :root {
-            color-scheme: dark;
-            --ink: #f5f7f8;
-            --muted: #b7bec4;
-            --line: #2b3034;
-            --accent: #60e8b8;
+            --ink: light-dark(#101a1a, #f5f7f8);
+            --muted: light-dark(#405052, #b7bec4);
+            --line: light-dark(#d0dcd8, #2b3034);
+            --accent: light-dark(#00674f, #60e8b8);
             --display: "Space Grotesk", sans-serif;
         }
 
@@ -53,15 +53,15 @@
         body {
             margin: 0;
             font: 1.0625rem/1.6 system-ui, sans-serif;
-            background: #0a0b0d;
+            background: light-dark(#fff, #0a0b0d);
             color: var(--muted);
         }
         h1, h2, p, figure { margin: 0; }
         h1, h2, .logo { font-family: var(--display); color: var(--ink); }
         a { color: var(--accent); text-underline-offset: .22em; }
-        a:hover, summary:hover { color: white; }
+        a:hover, summary:hover { color: var(--ink); }
         :focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
-        ::selection { color: #06120e; background: var(--accent); }
+        ::selection { color: light-dark(white, #06120e); background: var(--accent); }
         code { font: .94em Menlo, monospace; color: var(--ink); overflow-wrap: anywhere; }
         .container { width: min(91%, 1240px); margin: auto; }
         header, nav, .logo, footer, figcaption, .hosts {
@@ -100,10 +100,10 @@
             border-radius: 8px;
             font-weight: 650;
             background: var(--accent);
-            color: #0a1813;
+            color: light-dark(white, #0a1813);
             text-decoration: none;
         }
-        .primary:hover { color: #0a1813; background: #93f6d4; }
+        .primary:hover { color: light-dark(white, #0a1813); background: light-dark(#004a39, #93f6d4); }
         .intro small { display: block; margin-top: .8rem; font-size: .92rem; }
         .demo { min-width: 0; }
         video {
@@ -156,7 +156,7 @@
         }
         .policies input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
         .policies label:hover { border-color: var(--accent); }
-        .policies label:has(:checked) { color: var(--accent); border-color: currentColor; background: #10251f; }
+        .policies label:has(:checked) { color: var(--accent); border-color: currentColor; background: light-dark(#e2f6ee, #10251f); }
         .policies label:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
         @supports selector(:has(:checked)) {
             .policies { display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -170,14 +170,15 @@
             margin-top: 1.6rem;
         }
         .runs h3 { margin: 0 0 .45rem; color: var(--accent); font: 650 1.45rem/1.2 var(--display); }
-        .runs h3.blocked { color: #ff9284; }
+        .runs h3.blocked { color: light-dark(#a42a20, #ff9284); }
         .log { margin: .55rem 0 0; padding: 0; list-style: decimal-leading-zero inside; }
         .log li { margin: 0; padding: .5rem .85rem; border-top: 1px solid var(--line); }
         .log li::marker { font: .85rem Menlo, monospace; color: var(--muted); }
         .log code { margin-left: .55rem; }
         .log b { color: var(--accent); }
-        .log .denied { background: #361e20; }
-        .denied b, .denied small { color: #ff9a8f; }
+        .log .forwarded { background: light-dark(#e2f6ee, #10251f); }
+        .log .denied { background: light-dark(#fff0ed, #361e20); }
+        .denied b, .denied small { color: light-dark(#a42a20, #ff9a8f); }
         .denied small { display: inline-block; font-size: .88rem; }
         .policy-line { display: block; margin: 1.1rem 0 .35rem; font-size: .93rem; }
         #playground details { margin: .45rem 0 .8rem; }
@@ -226,6 +227,34 @@
                 object-position: top;
             }
         }
+
+        @supports not (color: light-dark(black, white)) {
+            :root { --ink: #101a1a; --muted: #405052; --accent: #00674f; --line: #d0dcd8; }
+            body { background: white; color: #405052; }
+            .primary, .primary:hover { color: white; }
+            #theme { display: none; }
+        }
+        video a, video a:hover { display: inline-block; padding: 1rem; color: #60e8b8; }
+        :root { color-scheme: light dark; }
+        :root[data-theme="dark"] { color-scheme: dark; }
+        :root[data-theme="light"] { color-scheme: light; }
+        #theme {
+            font: 500 .9rem system-ui, sans-serif;
+            color: var(--ink);
+            background: light-dark(#f3f6f5, #181a1f);
+            border: 1px solid light-dark(#74827e, #687077);
+            border-radius: .45rem;
+            padding: 0 .2rem;
+            min-height: 2.75rem;
+            cursor: pointer;
+        }
+        section[tabindex]:focus-visible { outline: none; }
+        section[tabindex]:focus-visible > h2 { outline: 2px solid var(--accent); outline-offset: 3px; }
+        @media (max-width: 380px) {
+            header, nav { gap: .45rem; flex-wrap: wrap; }
+            header .logo { font-size: 1.3rem; gap: .2rem; }
+            header a, nav a { font-size: .875rem; }
+        }
     </style>
 </head>
 
@@ -243,6 +272,11 @@
             <nav>
                 <a href="https://github.com/Rul1an/assay">GitHub</a>
                 <a href="https://docs.getassay.dev">Docs</a>
+                <select id="theme" aria-label="Theme" title="Theme · System follows your device" hidden>
+                    <option value="auto">System</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
             </nav>
         </header>
 
@@ -250,7 +284,7 @@
             <section class="hero">
                 <div class="intro">
                     <h1>Block unwanted <span>MCP tool calls.</span></h1>
-                    <p>Let your AI agent list files without letting it write them. Assay checks each tool call routed through its open-source wrapper before it reaches your local MCP server.</p>
+                    <p>Let your AI agent list files without letting it write them. Assay’s open-source wrapper checks calls before forwarding them to your local MCP server.</p>
                     <a class="primary" href="#playground">
                         Compare two policies
                         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
@@ -269,7 +303,7 @@
                     </video>
                     <figcaption>
                         <details>
-                            <summary>Read the decision log</summary>
+                            <summary>Read the log without playing</summary>
                             <p>This silent replay shows the first three calls from a local Filesystem MCP run
                                 with Assay 9.3.0. The policy only allows folder listings.
                                 Here are the key fields from <code>decisions.ndjson</code>.</p>
@@ -293,7 +327,8 @@
 
             <section id="playground" aria-labelledby="play-title" tabindex="-1">
                 <h2 id="play-title">What changes if you allow writes?</h2>
-                <p>Both Assay 9.3.0 runs started with just <code>note.txt</code>. Switch between recordings of the same Filesystem MCP calls without running anything locally.</p>
+                <p>Compare the results of two recorded Assay 9.3.0 runs. Both started with only <code>note.txt</code>.
+                    Changing the selection leaves your files untouched.</p>
                 <fieldset class="policies">
                     <legend>Choose a recorded policy</legend>
                     <label for="list"><input type="radio" name="policy" id="list" checked>List only</label>
@@ -327,7 +362,7 @@
                             <p>First three Assay decisions</p>
                             <ol class="log">
                                 <li><code>list_directory <b>allow</b></code></li>
-                                <li><code>write_file <b>allow</b></code></li>
+                                <li class="forwarded"><code>write_file <b>allow</b></code></li>
                                 <li><code>list_directory <b>allow</b></code></li>
                             </ol>
                         </div>

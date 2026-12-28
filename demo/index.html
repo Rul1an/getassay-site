@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="/assets/appearance.js" integrity="sha256-mSGqTP/UE3gZoFC3Nb69sMLc8v1O67Miz30Q5I7aPpw="></script>
     <title>Watch Assay block an MCP file write | 16-second demo</title>
     <meta name="description" content="Watch Assay allow folder listings and block write_file on a local Filesystem MCP server. Inspect the decision log and repeat the demo without an AI account.">
     <link rel="canonical" href="https://getassay.dev/demo/">
@@ -34,30 +35,31 @@
             font-display: swap;
             src: url("/assets/space-grotesk.woff2") format("woff2");
         }
-        :root { color-scheme: dark; --mint: #60e8b8; --line: #303438; --white: #f5f7f8; }
+        :root { --accent: light-dark(#00674f, #60e8b8); --line: light-dark(#d0dcd8, #303438); --ink: light-dark(#101a1a, #f5f7f8); }
         * { box-sizing: border-box; }
         body {
             margin: auto;
             width: min(91%, 1130px);
-            background: #0a0b0d;
-            color: #b7bec4;
+            background: light-dark(#fff, #0a0b0d);
+            color: light-dark(#405052, #b7bec4);
             font: 1.0625rem/1.6 system-ui, sans-serif;
         }
-        header, .logo, figcaption, footer {
+        header, nav, .logo, figcaption, footer {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: .6rem;
         }
         header { padding: 1rem 0; border-bottom: 1px solid var(--line); }
-        h1, h2, .logo { font-family: "Space Grotesk", sans-serif; color: var(--white); line-height: 1.1; }
+        h1, h2, .logo { font-family: "Space Grotesk", sans-serif; color: var(--ink); line-height: 1.1; }
+        .logo svg { color: var(--accent); }
         .logo { font-size: 1.7rem; font-weight: 700; text-decoration: none; letter-spacing: -.04em; }
         h1 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.04em; margin: .8em 0 .65em; text-wrap: balance; }
         h2 { font-size: 1.6rem; letter-spacing: -.03em; margin: 0 0 1rem; }
-        a { color: var(--mint); text-underline-offset: .22em; }
-        a:hover { color: white; }
-        :focus-visible { outline: 3px solid var(--mint); outline-offset: 4px; }
-        ::selection { background: var(--mint); color: #06120e; }
+        a { color: var(--accent); text-underline-offset: .22em; }
+        a:hover { color: var(--ink); }
+        :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+        ::selection { background: var(--accent); color: light-dark(white, #06120e); }
         .replay { display: grid; grid-template-columns: minmax(0, 2fr) minmax(19rem, 1fr); gap: 4%; }
         figure { margin: 0; }
         video {
@@ -69,33 +71,109 @@
             background: #181a1f;
         }
         figcaption, footer { padding: .8rem 0; font-size: .92rem; flex-wrap: wrap; }
-        code { font: .94em Menlo, monospace; color: var(--white); overflow-wrap: anywhere; }
+        code { font: .94em Menlo, monospace; color: var(--ink); overflow-wrap: anywhere; }
         .log { list-style: none; padding: 0; }
         .log li { border-top: 1px solid var(--line); padding: .85rem 0; }
-        .log code { display: block; color: var(--mint); font-weight: bold; margin-bottom: .35rem; }
-        .log .deny code { color: #ff958c; }
+        .log code { display: block; color: var(--accent); font-weight: bold; margin-bottom: .35rem; }
+        .log .deny code { color: light-dark(#a42a20, #ff958c); }
         .log small { display: block; margin-top: .35rem; font-family: Menlo, monospace; }
         #repeat { margin: 2rem 0; padding-top: 2rem; border-top: 1px solid var(--line); }
-        #repeat p, #repeat ol { max-width: 70ch; }
-        #repeat ol { padding-left: 1.35rem; }
-        #repeat li { padding: .4rem 0 .4rem .4rem; }
-        #repeat li::marker { color: var(--mint); }
+        #repeat p { max-width: 68ch; margin: .6rem 0; }
+        #repeat strong, h3 { color: var(--ink); }
+        .walkthrough {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 1rem 5%;
+            margin-top: 1.8rem;
+        }
+        .walkthrough ol { margin: 0; padding-left: 1.45rem; }
+        .walkthrough li { padding-left: .35rem; margin-bottom: 1.25rem; }
+        .walkthrough li::marker { color: var(--accent); font-weight: 650; }
+        h3 { font: 650 1.35rem/1.2 "Space Grotesk", sans-serif; margin: 0; }
+        pre {
+            padding: .85rem 1rem;
+            background: light-dark(#f0f5f3, #171a1e);
+            border-radius: 8px;
+            white-space: pre-wrap;
+            word-break: normal;
+            hyphens: none;
+            overflow-wrap: anywhere;
+            font: .95rem/1.65 Menlo, monospace;
+            color: var(--ink);
+            margin: .85rem 0;
+        }
+        button + [role="status"] { font-size: .95rem; }
+        button {
+            display: inline-block;
+            margin-right: .75rem;
+            margin-top: .5rem;
+            padding: .6rem .8rem;
+            border: 1px solid currentColor;
+            border-radius: .45rem;
+            background: transparent;
+            color: var(--accent);
+            font: 600 .9rem system-ui, sans-serif;
+            cursor: pointer;
+        }
+        button:hover { color: var(--ink); }
+        pre code { display: block; user-select: all; -webkit-user-select: all; }
+        samp { font: inherit; }
+        summary { cursor: pointer; color: var(--accent); padding: .75rem 0; }
+        summary:hover { color: var(--ink); }
         footer { padding: 1.5rem 0; border-top: 1px solid var(--line); }
         @media (max-width: 920px) {
             body { max-width: 740px; }
-            .replay { display: block; }
+            .replay, .walkthrough { display: block; }
             section { margin-top: 1.6rem; }
         }
         @media (max-width: 600px) {
             video:not(:fullscreen) { aspect-ratio: 1280 / 1080; object-fit: contain; object-position: top; }
             figcaption { font-size: .85rem; }
         }
+
+        @supports not (color: light-dark(black, white)) {
+            :root { --ink: #101a1a; --muted: #405052; --accent: #00674f; --line: #d0dcd8; }
+            body { background: white; color: #405052; }
+            .primary, .primary:hover { color: white; }
+            #theme { display: none; }
+        }
+        video a, video a:hover { display: inline-block; padding: 1rem; color: #60e8b8; }
+        :root { color-scheme: light dark; }
+        :root[data-theme="dark"] { color-scheme: dark; }
+        :root[data-theme="light"] { color-scheme: light; }
+        #theme {
+            font: 500 .9rem system-ui, sans-serif;
+            color: var(--ink);
+            background: light-dark(#f3f6f5, #181a1f);
+            border: 1px solid light-dark(#74827e, #687077);
+            border-radius: .45rem;
+            padding: 0 .2rem;
+            min-height: 2.75rem;
+            cursor: pointer;
+        }
+        section[tabindex]:focus-visible { outline: none; }
+        section[tabindex]:focus-visible > h2 { outline: 2px solid var(--accent); outline-offset: 3px; }
+        @media (max-width: 380px) {
+            header, nav { gap: .45rem; flex-wrap: wrap; }
+            header .logo { font-size: 1.3rem; gap: .2rem; }
+            header a, nav a { font-size: .875rem; }
+        }
     </style>
 </head>
 <body>
     <header>
-        <a class="logo" href="/"><img src="/assets/assay.svg" alt="" width="24" height="24">Assay</a>
-        <a href="#repeat">Run it locally</a>
+        <a class="logo" href="/"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" /></svg>Assay</a>
+        <nav>
+            <a href="#repeat">Run it locally</a>
+            <select id="theme" aria-label="Theme" title="Theme · System follows your device" hidden>
+                <option value="auto">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </nav>
     </header>
     <main>
         <h1>Watch Assay block an MCP file write</h1>
@@ -123,20 +201,97 @@
                 </ol>
             </section>
         </div>
-        <section id="repeat">
-            <h2>Run it locally without an AI account</h2>
-            <p>Use macOS or Linux with Node.js 24, npm and Python 3. You need a network connection to install the tools.</p>
-            <ol>
-                <li>Put the <a href="https://github.com/Rul1an/assay/releases/tag/v9.3.0">Assay 9.3.0 CLI</a> on your PATH.
-                    Check that <code>assay version</code> prints <code>9.3.0</code>.</li>
-                <li>Run the <a href="https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code">Filesystem setup block</a> in a new terminal.
-                    It creates the policy and leaves you in <code>files/</code>.</li>
-                <li>Save <a href="https://docs.getassay.dev/guides/filesystem-replay.py">filesystem-replay.py</a> in the parent directory next to <code>files-mcp.json</code>.
-                    From <code>files/</code>, run <code>(cd .. &amp;&amp; python3 filesystem-replay.py)</code> once.</li>
-                <li>Compare the output with the three decisions above. Run <code>ls</code> to check that only <code>note.txt</code> is present.</li>
-            </ol>
-            <p>The script makes a fourth call outside the video. Assay allows a listing of the parent directory, but the Filesystem server refuses that path. An allow decision records permission to forward a call. Check the server response for the result.</p>
-            <p>To repeat the test, start with a fresh setup. The wrapper refuses to overwrite the decision log.</p>
+        <section id="repeat" tabindex="-1">
+            <h2>Run the blocked-write example locally</h2>
+            <p>This replay uses the <strong>List only</strong> policy. You need macOS or Linux, Node.js 24 with npm,
+                Python 3, curl and an internet connection for setup. No AI account required.</p>
+            <a href="/#playground">Compare both policies</a>
+            <div class="walkthrough">
+                <ol>
+                    <li><strong>Check your CLI.</strong> Open Bash or Zsh and keep it open for all four steps. Put the <a href="https://github.com/Rul1an/assay/releases/tag/v9.3.0">Assay 9.3.0 CLI</a>
+                        on your <code>PATH</code>. Run <code>assay version</code> and check for <code>9.3.0</code>.
+                        <details>
+                            <summary>Install 9.3.0 in a separate folder</summary>
+                            <p>Use <code>curl</code> and <code>tar</code> to install the CLI and MCP server for this terminal. The files stay in the temporary folder.</p>
+                            <pre data-action="install Assay"><code>bin=$(mktemp -d) &amp;&amp;
+curl -fsSL https://getassay.dev/install.sh -o "$bin/install.sh" &amp;&amp;
+ASSAY_VERSION=9.3.0 ASSAY_INSTALL_DIR="$bin" sh "$bin/install.sh" &amp;&amp;
+export PATH="$bin:$PATH" &amp;&amp;
+assay version</code></pre>
+                        </details>
+                    </li>
+                    <li><strong>Set up a fresh folder.</strong> Run this guarded version of the
+                        <a href="https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code">Filesystem recipe</a>.
+                        It installs the server, configures the policy and leaves you in <code>files/</code>.
+                        <details>
+                            <summary>Show setup commands</summary>
+                            <pre data-action="set up Filesystem"><code>trial=$(mktemp -d) &amp;&amp;
+cd "$trial" &amp;&amp;
+mkdir files &amp;&amp;
+printf 'hello\n' &gt; files/note.txt &amp;&amp;
+npm install --prefix . --save-exact --no-audit --no-fund \
+  @modelcontextprotocol/server-filesystem@2.4.0 @modelcontextprotocol/server@2.4.0 zod@4.6.7 &amp;&amp;
+cat &gt; policy.yaml &lt;&lt;'YAML' &amp;&amp;
+version: "2.0"
+name: filesystem-demo
+tools:
+  allow: [list_directory]
+tool_pins:
+  list_directory:
+    server_id: filesystem-demo
+    tool_name: list_directory
+    schema_hash: b82677a25149a3481a3c05f4b769b1c6496911bac868335e54170e09c24d1e66
+    meta_hash: 84269f4112b7b01d224f3b629f221c26674334d8ebc7a60cd7fbe2fafbd34b44
+YAML
+
+node - "$(command -v assay)" &lt;&lt;'JS' &amp;&amp;
+const fs = require('node:fs');
+const path = require('node:path');
+const args = [
+  'mcp', 'wrap', '--policy', path.resolve('policy.yaml'), '--label', 'filesystem-demo',
+  '--event-source', 'assay://demo/filesystem', '--decision-log', path.resolve('decisions.ndjson'),
+  '--decision-log-new', '--', process.execPath,
+  path.resolve('node_modules/@modelcontextprotocol/server-filesystem/dist/index.js'),
+  '--confine-roots', fs.realpathSync('files')
+];
+fs.writeFileSync('files-mcp.json', JSON.stringify({mcpServers: {files: {command: process.argv[2], args}}}));
+JS
+cd ./files &amp;&amp;
+pwd -P</code></pre>
+                        </details>
+                        Continue only if the final line is a path ending in <code>/files</code>. If setup fails, fix the reported error and repeat step 2 to create a fresh folder.</li>
+                    <li><strong>Save the script.</strong> From <code>files/</code>, download the
+                        <a href="https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py">9.3.0 replay script</a>
+                        next to <code>files-mcp.json</code>. Continue only when you see <samp>Replay script saved</samp>.
+                        <pre data-action="save the replay script"><code>(set -C &amp;&amp;
+ curl -fsSL https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py &gt; ../filesystem-replay.py) &amp;&amp;
+echo "Replay script saved"</code></pre>
+                    </li>
+                    <li><strong>Run once from <code>files/</code>.</strong> Each replay needs a fresh setup because Assay will not overwrite a decision log.
+                        <pre data-action="run the replay"><code>(cd .. &amp;&amp;
+ python3 filesystem-replay.py)</code></pre>
+                    </li>
+                </ol>
+                <div>
+                    <h3>Expected output</h3>
+                    <pre><samp>list_directory allow
+write_file deny P_TOOL_NOT_ALLOWED
+list_directory allow
+Parent listing: Assay allowed the call; Filesystem refused the path.</samp></pre>
+                    <p>The denial is expected. Run <code>ls</code> in <code>files/</code>. You should see only <code>note.txt</code>.
+                        The attempted write did not create <code>new.txt</code>.</p>
+                    <p>The last line comes from a fourth call outside the video. Assay allowed the request to list the parent folder.
+                        The server refused the path because it was outside the configured root.</p>
+                    <details>
+                        <summary>Missing script or existing log?</summary>
+                        <p>From <code>files/</code>, check that both files are in the parent folder.</p>
+                        <pre data-action="check files"><code>ls ../files-mcp.json ../filesystem-replay.py</code></pre>
+                        <p>If only the script is missing, repeat step 3. If the download failed, restart at step 2.
+                            If the configuration is missing or <code>decisions.ndjson</code> already exists, restart at step 2.
+                            Keep the old log.</p>
+                    </details>
+                </div>
+            </div>
         </section>
     </main>
     <footer>
