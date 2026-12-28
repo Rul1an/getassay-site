@@ -6,6 +6,8 @@ With an explicit tool allowlist, the enforcing wrapper rejects unlisted tools. O
 
 ## Docs
 
+- [Try the Filesystem MCP demo](https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code): On macOS or Linux, use the model-free replay with the Assay CLI, Node.js 24, npm and Python 3. List a folder, see Assay deny a write, then list again. The server itself refuses the parent directory after Assay allows the call.
+- [Troubleshoot a pinned tool](https://docs.getassay.dev/guides/own-server-pins/#when-a-pinned-tool-stops-working): For P_TOOL_UNOBSERVED, refresh all pages of the tool list in the same client session. For P_TOOL_DRIFT, stop and inspect the changed definition. Keep the pin in place during diagnosis.
 - [README](https://github.com/Rul1an/assay/blob/main/README.md): overview, quickstart, enforce/prove/stay-honest model
 - [OWASP MCP Top 10 mapping](https://github.com/Rul1an/assay/blob/main/docs/security/OWASP-MCP-TOP10-MAPPING.md): per-risk mapping of the gate and the evidence layer
 - [MCP quickstart](https://github.com/Rul1an/assay/tree/main/examples/mcp-quickstart): check a tool call to a local stdio mock
