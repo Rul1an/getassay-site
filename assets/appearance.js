@@ -40,18 +40,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const button = document.createElement("button");
         button.textContent = "Copy command";
         button.setAttribute("aria-label", "Copy command to " + code.parentElement.dataset.action);
-        button.setAttribute("aria-live", "polite");
+        const feedback = document.createElement("span");
+        feedback.setAttribute("role", "status");
         let reset;
         button.addEventListener("click", async () => {
             clearTimeout(reset);
+            feedback.textContent = "";
             try {
                 await navigator.clipboard.writeText(code.textContent);
-                button.textContent = "Copied";
+                feedback.textContent = "Copied";
+                reset = setTimeout(() => { feedback.textContent = ""; }, 3000);
             } catch {
-                button.textContent = "Select the text to copy";
+                feedback.textContent = "Select the text below to copy it manually.";
             }
-            reset = setTimeout(() => { button.textContent = "Copy command"; }, 2500);
         });
-        code.parentElement.before(button);
+        code.parentElement.before(button, feedback);
     }
 });

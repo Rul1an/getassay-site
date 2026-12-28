@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="/assets/appearance.js" integrity="sha256-sAWkRG3yhdAmuWjRcXK5dBpK3TnxQh2zXwxVrQ7CIBs="></script>
+    <script src="/assets/appearance.js" integrity="sha256-gjKTiXwxIDErOU3fSGRFhXnzMlGCBQWtmwoi79C7LV4="></script>
     <title>Watch Assay block an MCP file write | 16-second demo</title>
     <meta name="description" content="Watch Assay allow folder listings and block write_file on a local Filesystem MCP server. Inspect the decision log and repeat the demo without an AI account.">
     <link rel="canonical" href="https://getassay.dev/demo/">
@@ -102,8 +102,10 @@
             color: var(--ink);
             margin: .85rem 0;
         }
+        button + [role="status"] { font-size: .95rem; }
         button {
-            display: block;
+            display: inline-block;
+            margin-right: .75rem;
             margin-top: .5rem;
             padding: .6rem .8rem;
             border: 1px solid currentColor;
