@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="/assets/appearance.js" integrity="sha256-wxkUZo2C/1pkU2cP5LRbpcuZbbZ7cuS2L+Xm5DqDE3A="></script>
+    <script src="/assets/appearance.js" integrity="sha256-sAWkRG3yhdAmuWjRcXK5dBpK3TnxQh2zXwxVrQ7CIBs="></script>
     <title>Watch Assay block an MCP file write | 16-second demo</title>
     <meta name="description" content="Watch Assay allow folder listings and block write_file on a local Filesystem MCP server. Inspect the decision log and repeat the demo without an AI account.">
     <link rel="canonical" href="https://getassay.dev/demo/">
@@ -206,32 +206,30 @@
             <a href="/#playground">Compare both policies</a>
             <div class="walkthrough">
                 <ol>
-                    <li><strong>Check your CLI.</strong> Open a terminal and keep it open for all four steps. Put the <a href="https://github.com/Rul1an/assay/releases/tag/v9.3.0">Assay 9.3.0 CLI</a>
+                    <li><strong>Check your CLI.</strong> Open Bash or Zsh and keep it open for all four steps. Put the <a href="https://github.com/Rul1an/assay/releases/tag/v9.3.0">Assay 9.3.0 CLI</a>
                         on your <code>PATH</code>. Run <code>assay version</code> and check for <code>9.3.0</code>.
                         <details>
                             <summary>Install 9.3.0 in a separate folder</summary>
                             <p>Use <code>curl</code> and <code>tar</code> to install the CLI and MCP server for this terminal. The files stay in the temporary folder.</p>
-                            <pre><code>bin=$(mktemp -d) &amp;&amp;
+                            <pre data-action="install Assay"><code>bin=$(mktemp -d) &amp;&amp;
 curl -fsSL https://getassay.dev/install.sh -o "$bin/install.sh" &amp;&amp;
 ASSAY_VERSION=9.3.0 ASSAY_INSTALL_DIR="$bin" sh "$bin/install.sh" &amp;&amp;
 export PATH="$bin:$PATH" &amp;&amp;
 assay version</code></pre>
                         </details>
                     </li>
-                    <li><strong>Set up a fresh folder.</strong> Run the setup below from the
+                    <li><strong>Set up a fresh folder.</strong> Run this guarded version of the
                         <a href="https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code">Filesystem recipe</a>.
                         It installs the server, configures the policy and leaves you in <code>files/</code>.
                         <details>
                             <summary>Show setup commands</summary>
-                            <pre><code>assay version   # Check that this prints 9.3.0 before continuing.
-trial=$(mktemp -d)
-cd "$trial"
-mkdir files
-printf 'hello\n' &gt; files/note.txt
+                            <pre data-action="set up Filesystem"><code>trial=$(mktemp -d) &amp;&amp;
+cd "$trial" &amp;&amp;
+mkdir files &amp;&amp;
+printf 'hello\n' &gt; files/note.txt &amp;&amp;
 npm install --prefix . --save-exact --no-audit --no-fund \
-  @modelcontextprotocol/server-filesystem@2.4.0 @modelcontextprotocol/server@2.4.0 zod@4.6.7
-
-cat &gt; policy.yaml &lt;&lt;'YAML'
+  @modelcontextprotocol/server-filesystem@2.4.0 @modelcontextprotocol/server@2.4.0 zod@4.6.7 &amp;&amp;
+cat &gt; policy.yaml &lt;&lt;'YAML' &amp;&amp;
 version: "2.0"
 name: filesystem-demo
 tools:
@@ -244,7 +242,7 @@ tool_pins:
     meta_hash: 84269f4112b7b01d224f3b629f221c26674334d8ebc7a60cd7fbe2fafbd34b44
 YAML
 
-node - "$(command -v assay)" &lt;&lt;'JS'
+node - "$(command -v assay)" &lt;&lt;'JS' &amp;&amp;
 const fs = require('node:fs');
 const path = require('node:path');
 const args = [
@@ -256,19 +254,19 @@ const args = [
 ];
 fs.writeFileSync('files-mcp.json', JSON.stringify({mcpServers: {files: {command: process.argv[2], args}}}));
 JS
-cd files
+cd ./files &amp;&amp;
 pwd -P</code></pre>
                         </details>
-                        Check that the last line prints a path ending in <code>/files</code>.</li>
+                        Continue only if the final line is a path ending in <code>/files</code>. If setup fails, fix the reported error and repeat step 2 to create a fresh folder.</li>
                     <li><strong>Save the script.</strong> From <code>files/</code>, download the
                         <a href="https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py">9.3.0 replay script</a>
                         next to <code>files-mcp.json</code>. Continue only when you see <samp>Replay script saved</samp>.
-                        <pre><code>(set -C &amp;&amp;
+                        <pre data-action="save the replay script"><code>(set -C &amp;&amp;
  curl -fsSL https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py &gt; ../filesystem-replay.py) &amp;&amp;
 echo "Replay script saved"</code></pre>
                     </li>
                     <li><strong>Run once from <code>files/</code>.</strong> Each replay needs a fresh setup because Assay will not overwrite a decision log.
-                        <pre><code>(cd .. &amp;&amp;
+                        <pre data-action="run the replay"><code>(cd .. &amp;&amp;
  python3 filesystem-replay.py)</code></pre>
                     </li>
                 </ol>
@@ -285,7 +283,7 @@ Parent listing: Assay allowed the call; Filesystem refused the path.</samp></pre
                     <details>
                         <summary>Missing script or existing log?</summary>
                         <p>From <code>files/</code>, check that both files are in the parent folder.</p>
-                        <pre><code>ls ../files-mcp.json ../filesystem-replay.py</code></pre>
+                        <pre data-action="check files"><code>ls ../files-mcp.json ../filesystem-replay.py</code></pre>
                         <p>If only the script is missing, repeat step 3. If the download failed, restart at step 2.
                             If the configuration is missing or <code>decisions.ndjson</code> already exists, restart at step 2.
                             Keep the old log.</p>

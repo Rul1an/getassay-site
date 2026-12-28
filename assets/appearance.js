@@ -36,9 +36,10 @@
 // Keep commands selectable even when clipboard access is unavailable.
 document.addEventListener("DOMContentLoaded", () => {
     if (!navigator.clipboard?.writeText) return;
-    for (const code of document.querySelectorAll("pre > code")) {
+    for (const code of document.querySelectorAll("pre[data-action] > code")) {
         const button = document.createElement("button");
         button.textContent = "Copy command";
+        button.setAttribute("aria-label", "Copy command to " + code.parentElement.dataset.action);
         button.setAttribute("aria-live", "polite");
         let reset;
         button.addEventListener("click", async () => {
