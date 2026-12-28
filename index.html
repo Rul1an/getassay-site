@@ -192,25 +192,42 @@
             .cta-group { flex-direction: column; }
         }
 
-        /* Video Container */
-        .video-wrapper {
-            position: relative;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 20px 40px -10px rgba(0, 0, 0, 0.5);
-            max-width: 1000px;
+        .demo {
+            max-width: 820px;
             margin: 0 auto;
-            aspect-ratio: 16/9;
-            background: #000;
+            text-align: left;
         }
 
-        video {
+        .demo video {
+            display: block;
             width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.9;
+            height: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
         }
+
+        /* Keep the native controls below the last log entry on small screens. */
+        @media (max-width: 720px) {
+            .demo video:not(:fullscreen) {
+                aspect-ratio: 1280 / 1080;
+                object-fit: contain;
+                object-position: top;
+                background: #181a1f;
+            }
+        }
+
+        .demo summary {
+            cursor: pointer;
+            color: var(--muted);
+            padding: 1rem 0;
+        }
+
+        .demo summary:hover { color: var(--fg); }
+        .demo :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .demo ol { padding-left: 1.5rem; }
+        .demo li { margin-top: .5rem; }
+        .demo code { overflow-wrap: anywhere; }
 
         /* Bento Grid */
         .features {
@@ -313,12 +330,27 @@
                     class="btn btn-secondary">Open in Codespace</a>
             </div>
 
-            <div class="video-wrapper">
-                <video autoplay loop muted playsinline poster="assets/hero.gif">
-                    <source src="assets/hero.mp4" type="video/mp4">
-                    Your browser does not support the video tag.
+            <figure class="demo">
+                <video controls playsinline preload="metadata" width="1280" height="864"
+                    aria-label="Assay 9.3 blocks a file write (16-second demo)"
+                    poster="assets/filesystem-9-3.webp">
+                    <source src="assets/filesystem-9-3.mp4" type="video/mp4">
+                    <a href="assets/filesystem-9-3.mp4">Download the Filesystem demo</a>
                 </video>
-            </div>
+                <figcaption>
+                    <details>
+                        <summary>Read the decision log</summary>
+                        <p>This silent replay shows the first three calls from a local Filesystem MCP run
+                            with Assay 9.3.0. The policy only allows folder listings.
+                            Here are the key fields from <code>decisions.ndjson</code>.</p>
+                        <ol>
+                            <li><code>list_directory allow</code> — The folder contains <code>note.txt</code>.</li>
+                            <li><code>write_file deny P_TOOL_NOT_ALLOWED</code> — Assay blocks the request to create <code>new.txt</code>.</li>
+                            <li><code>list_directory allow</code> — The second listing still shows only <code>note.txt</code>.</li>
+                        </ol>
+                    </details>
+                </figcaption>
+            </figure>
         </section>
 
         <section class="features">
