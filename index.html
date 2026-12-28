@@ -136,6 +136,60 @@
             background: currentColor;
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14 14 2M2 2h12v12' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat;
         }
+        #playground { padding: clamp(2rem, 5vw, 4rem) 0 2rem; border-bottom: 1px solid var(--line); }
+        #playground h2 { font-size: clamp(1.7rem, 3.3vw, 2.8rem); text-wrap: balance; }
+        #playground > p { margin: .8rem 0 1.5rem; max-width: 65ch; }
+        .policies { display: none; margin: 0; padding: 0; border: 0; min-width: 0; }
+        .policies legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .policies label {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            min-height: 48px;
+            padding: .55rem .95rem;
+            border: 1px solid #687077;
+            border-radius: 8px;
+            color: var(--ink);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .policies input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+        .policies label:hover { border-color: var(--accent); }
+        .policies label:has(:checked) { color: var(--accent); border-color: currentColor; background: #10251f; }
+        .policies label:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+        @supports selector(:has(:checked)) {
+            .policies { display: flex; flex-wrap: wrap; gap: .75rem; }
+            #playground:has(#list:checked) #write-run,
+            #playground:has(#write:checked) #list-run { display: none; }
+        }
+        .runs article {
+            display: grid;
+            grid-template-columns: 41fr 55fr;
+            gap: 1.2rem 4%;
+            margin-top: 1.6rem;
+        }
+        .runs h3 { margin: 0 0 .45rem; color: var(--accent); font: 650 1.45rem/1.2 var(--display); }
+        .runs h3.blocked { color: #ff9284; }
+        .log { margin: .55rem 0 0; padding: 0; list-style: decimal-leading-zero inside; }
+        .log li { margin: 0; padding: .5rem .85rem; border-top: 1px solid var(--line); }
+        .log li::marker { font: .85rem Menlo, monospace; color: var(--muted); }
+        .log code { margin-left: .55rem; }
+        .log b { color: var(--accent); }
+        .log .denied { background: #361e20; }
+        .denied b, .denied small { color: #ff9a8f; }
+        .denied small { display: inline-block; font-size: .88rem; }
+        .policy-line { display: block; margin: 1.1rem 0 .35rem; font-size: .93rem; }
+        #playground details { margin: .45rem 0 .8rem; }
+        #playground details p { max-width: 68ch; }
+        @media (max-width: 960px) {
+            .runs article { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            .policies label { padding: .5rem .65rem; font-size: .94rem; }
+            .log li { padding: .45rem .3rem; }
+            .denied small { display: block; margin-left: 2rem; }
+        }
         .guides { padding: 2rem 0 3.5rem; }
         .guide {
             display: grid;
@@ -197,13 +251,13 @@
                 <div class="intro">
                     <h1>Block unwanted <span>MCP tool calls.</span></h1>
                     <p>Let your AI agent list files without letting it write them. Assay checks each tool call routed through its open-source wrapper before it reaches your local MCP server.</p>
-                    <a class="primary" href="https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code">
-                        Try the Filesystem demo
+                    <a class="primary" href="#playground">
+                        Compare two policies
                         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M2 10h15m-7-7 7 7-7 7"/>
                         </svg>
                     </a>
-                    <small>macOS or Linux · No AI account required</small>
+                    <small>No install or AI account required</small>
                 </div>
 
                 <figure class="demo">
@@ -237,10 +291,60 @@
                 <a href="https://docs.getassay.dev/guides/editor-mcp-recipe/#cursor">Cursor</a>
             </div>
 
+            <section id="playground" aria-labelledby="play-title" tabindex="-1">
+                <h2 id="play-title">What changes if you allow writes?</h2>
+                <p>Both Assay 9.3.0 runs started with just <code>note.txt</code>. Switch between recordings of the same Filesystem MCP calls without running anything locally.</p>
+                <fieldset class="policies">
+                    <legend>Choose a recorded policy</legend>
+                    <label for="list"><input type="radio" name="policy" id="list" checked>List only</label>
+                    <label for="write"><input type="radio" name="policy" id="write">List and write</label>
+                </fieldset>
+                <div class="runs" aria-live="polite" aria-atomic="true">
+                    <article id="list-run">
+                        <div>
+                            <h3 class="blocked">new.txt was not created</h3>
+                            <p>Assay blocked <code>write_file</code>. The second listing still showed only <code>note.txt</code>.</p>
+                            <span class="policy-line">From <code>policy.yaml</code></span>
+                            <code>allow: [list_directory]</code>
+                        </div>
+                        <div>
+                            <p>First three Assay decisions</p>
+                            <ol class="log">
+                                <li><code>list_directory <b>allow</b></code></li>
+                                <li class="denied"><code>write_file <b>deny</b></code> <small><code>P_TOOL_NOT_ALLOWED</code></small></li>
+                                <li><code>list_directory <b>allow</b></code></li>
+                            </ol>
+                        </div>
+                    </article>
+                    <article id="write-run">
+                        <div>
+                            <h3>new.txt was created</h3>
+                            <p>Assay forwarded <code>write_file</code>. The second listing showed both <code>note.txt</code> and <code>new.txt</code>.</p>
+                            <span class="policy-line">From <code>policy.yaml</code></span>
+                            <code>allow: [list_directory, write_file]</code>
+                        </div>
+                        <div>
+                            <p>First three Assay decisions</p>
+                            <ol class="log">
+                                <li><code>list_directory <b>allow</b></code></li>
+                                <li><code>write_file <b>allow</b></code></li>
+                                <li><code>list_directory <b>allow</b></code></li>
+                            </ol>
+                        </div>
+                    </article>
+                </div>
+                <details>
+                    <summary>Can the server still refuse a call that Assay allows?</summary>
+                    <p>Yes. In both runs, Assay allowed a fourth call to list the parent folder.
+                        The Filesystem server refused it because the path was outside its configured root.</p>
+                </details>
+                <a href="/demo/#repeat">Run the blocked-write example locally</a>
+            </section>
+
             <div class="guides">
                 <section class="guide">
                     <h2>Choose which tools can run</h2>
-                    <p>In the demo, the policy lists only <code>list_directory</code>, so Assay denies <code>write_file</code>.
+                    <p>In the video, the policy lists only <code>list_directory</code>, so Assay denies <code>write_file</code>.
                         Without an allowlist, calls are permitted unless another rule denies them.
                         Your editor’s built-in tools stay outside the wrapper.<br>
                         <a href="https://docs.getassay.dev/guides/block-mcp-tool-calls/">Block MCP tool calls</a></p>
