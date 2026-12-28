@@ -1,6 +1,7 @@
 """Check the Filesystem watch page and its discovery paths offline."""
 import json
 import re
+from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -18,7 +19,8 @@ assert ElementTree.parse(root / "assets/assay.svg").getroot().tag == "{http://ww
 assert "noindex" not in page.lower()
 metadata = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)[1])
 assert metadata["@type"] == "VideoObject" and metadata["url"] == url
-assert metadata["name"] and metadata["description"] and metadata["uploadDate"]
+assert metadata["name"] and metadata["description"]
+datetime.strptime(metadata["uploadDate"], "%Y-%m-%dT%H:%M:%S%z")
 assert metadata["duration"] == "PT16S"
 for field, attr in (("contentUrl", "src"), ("thumbnailUrl", "poster")):
     assert metadata[field].startswith(site + "/assets/"), field
