@@ -12,7 +12,7 @@ https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 
 /
-  Content-Security-Policy: default-src 'none'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self'; object-src 'none'; script-src 'sha256-6pVFwuyu4iWYoeqm1AKSLNX9X+lqHzDEkbW4/+UNxHs='; style-src 'sha256-ScAkPfG4N0644tTCMVMluLibatJvfB4yL3seMvkT+Sg='; upgrade-insecure-requests; worker-src 'none'
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self'; object-src 'none'; script-src 'sha256-6pVFwuyu4iWYoeqm1AKSLNX9X+lqHzDEkbW4/+UNxHs='; style-src 'sha256-3iiT5l4ZFlYptNa3505zuewO9Lb/7n3DYTe1MURutkw='; upgrade-insecure-requests; worker-src 'none'
 
 /*.html
-  Content-Security-Policy: default-src 'none'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self'; object-src 'none'; script-src 'sha256-6pVFwuyu4iWYoeqm1AKSLNX9X+lqHzDEkbW4/+UNxHs='; style-src 'sha256-ScAkPfG4N0644tTCMVMluLibatJvfB4yL3seMvkT+Sg='; upgrade-insecure-requests; worker-src 'none'
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self'; object-src 'none'; script-src 'sha256-6pVFwuyu4iWYoeqm1AKSLNX9X+lqHzDEkbW4/+UNxHs='; style-src 'sha256-3iiT5l4ZFlYptNa3505zuewO9Lb/7n3DYTe1MURutkw='; upgrade-insecure-requests; worker-src 'none'
