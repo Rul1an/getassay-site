@@ -54,6 +54,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 feedback.textContent = "Select the text below to copy it manually.";
             }
         });
-        code.parentElement.before(button, feedback);
+        const controls = document.createElement("div");
+        controls.append(button, feedback);
+        code.parentElement.before(controls);
     }
 });
