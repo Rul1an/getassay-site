@@ -176,6 +176,7 @@
         .log li::marker { font: .85rem Menlo, monospace; color: var(--muted); }
         .log code { margin-left: .55rem; }
         .log b { color: var(--accent); }
+        .log .forwarded { background: #10251f; }
         .log .denied { background: #361e20; }
         .denied b, .denied small { color: #ff9a8f; }
         .denied small { display: inline-block; font-size: .88rem; }
@@ -250,7 +251,7 @@
             <section class="hero">
                 <div class="intro">
                     <h1>Block unwanted <span>MCP tool calls.</span></h1>
-                    <p>Let your AI agent list files without letting it write them. Assay checks each tool call routed through its open-source wrapper before it reaches your local MCP server.</p>
+                    <p>Let your AI agent list files without letting it write them. Assay’s open-source wrapper checks calls before forwarding them to your local MCP server.</p>
                     <a class="primary" href="#playground">
                         Compare two policies
                         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
@@ -269,7 +270,7 @@
                     </video>
                     <figcaption>
                         <details>
-                            <summary>Read the decision log</summary>
+                            <summary>Read the log without playing</summary>
                             <p>This silent replay shows the first three calls from a local Filesystem MCP run
                                 with Assay 9.3.0. The policy only allows folder listings.
                                 Here are the key fields from <code>decisions.ndjson</code>.</p>
@@ -293,7 +294,8 @@
 
             <section id="playground" aria-labelledby="play-title" tabindex="-1">
                 <h2 id="play-title">What changes if you allow writes?</h2>
-                <p>Both Assay 9.3.0 runs started with just <code>note.txt</code>. Switch between recordings of the same Filesystem MCP calls without running anything locally.</p>
+                <p>Compare the results of two recorded Assay 9.3.0 runs. Both started with only <code>note.txt</code>.
+                    Changing the selection leaves your files untouched.</p>
                 <fieldset class="policies">
                     <legend>Choose a recorded policy</legend>
                     <label for="list"><input type="radio" name="policy" id="list" checked>List only</label>
@@ -327,7 +329,7 @@
                             <p>First three Assay decisions</p>
                             <ol class="log">
                                 <li><code>list_directory <b>allow</b></code></li>
-                                <li><code>write_file <b>allow</b></code></li>
+                                <li class="forwarded"><code>write_file <b>allow</b></code></li>
                                 <li><code>list_directory <b>allow</b></code></li>
                             </ol>
                         </div>

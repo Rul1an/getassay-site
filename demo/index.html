@@ -76,14 +76,36 @@
         .log .deny code { color: #ff958c; }
         .log small { display: block; margin-top: .35rem; font-family: Menlo, monospace; }
         #repeat { margin: 2rem 0; padding-top: 2rem; border-top: 1px solid var(--line); }
-        #repeat p, #repeat ol { max-width: 70ch; }
-        #repeat ol { padding-left: 1.35rem; }
-        #repeat li { padding: .4rem 0 .4rem .4rem; }
-        #repeat li::marker { color: var(--mint); }
+        #repeat p { max-width: 68ch; margin: .6rem 0; }
+        #repeat strong, h3 { color: var(--white); }
+        .walkthrough {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 1rem 5%;
+            margin-top: 1.8rem;
+        }
+        .walkthrough ol { margin: 0; padding-left: 1.45rem; }
+        .walkthrough li { padding-left: .35rem; margin-bottom: 1.25rem; }
+        .walkthrough li::marker { color: var(--mint); font-weight: 650; }
+        h3 { font: 650 1.35rem/1.2 "Space Grotesk", sans-serif; margin: 0; }
+        pre {
+            padding: .85rem 1rem;
+            background: #171a1e;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font: .95rem/1.65 Menlo, monospace;
+            color: var(--white);
+            margin: .85rem 0;
+        }
+        pre code { user-select: all; -webkit-user-select: all; }
+        samp { font: inherit; }
+        summary { cursor: pointer; color: var(--mint); padding: .75rem 0; }
+        summary:hover { color: white; }
         footer { padding: 1.5rem 0; border-top: 1px solid var(--line); }
         @media (max-width: 920px) {
             body { max-width: 740px; }
-            .replay { display: block; }
+            .replay, .walkthrough { display: block; }
             section { margin-top: 1.6rem; }
         }
         @media (max-width: 600px) {
@@ -123,20 +145,44 @@
                 </ol>
             </section>
         </div>
-        <section id="repeat">
-            <h2>Run it locally without an AI account</h2>
-            <p>Use macOS or Linux with Node.js 24, npm and Python 3. You need a network connection to install the tools.</p>
-            <ol>
-                <li>Put the <a href="https://github.com/Rul1an/assay/releases/tag/v9.3.0">Assay 9.3.0 CLI</a> on your PATH.
-                    Check that <code>assay version</code> prints <code>9.3.0</code>.</li>
-                <li>Run the <a href="https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code">Filesystem setup block</a> in a new terminal.
-                    It creates the policy and leaves you in <code>files/</code>.</li>
-                <li>Save <a href="https://docs.getassay.dev/guides/filesystem-replay.py">filesystem-replay.py</a> in the parent directory next to <code>files-mcp.json</code>.
-                    From <code>files/</code>, run <code>(cd .. &amp;&amp; python3 filesystem-replay.py)</code> once.</li>
-                <li>Compare the output with the three decisions above. Run <code>ls</code> to check that only <code>note.txt</code> is present.</li>
-            </ol>
-            <p>The script makes a fourth call outside the video. Assay allows a listing of the parent directory, but the Filesystem server refuses that path. An allow decision records permission to forward a call. Check the server response for the result.</p>
-            <p>To repeat the test, start with a fresh setup. The wrapper refuses to overwrite the decision log.</p>
+        <section id="repeat" tabindex="-1">
+            <h2>Run the blocked-write example locally</h2>
+            <p>This replay uses the <strong>List only</strong> policy. You need macOS or Linux, Node.js 24 with npm,
+                Python 3 and an internet connection for setup. No AI account required.</p>
+            <a href="/#playground">Compare both policies</a>
+            <div class="walkthrough">
+                <ol>
+                    <li><strong>Check your CLI.</strong> Put the <a href="https://github.com/Rul1an/assay/releases/tag/v9.3.0">Assay 9.3.0 CLI</a>
+                        on your <code>PATH</code>. Run <code>assay version</code> and check for <code>9.3.0</code>.</li>
+                    <li><strong>Set up a fresh folder.</strong> In a new terminal, run only the first code block in the
+                        <a href="https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code">Filesystem recipe</a>.
+                        Stop at <code>pwd -P</code>. It prints the path to <code>files/</code>. Skip the Claude Code steps.</li>
+                    <li><strong>Save the script.</strong> Place <a href="https://docs.getassay.dev/guides/filesystem-replay.py">filesystem-replay.py</a>
+                        one folder above <code>files/</code>, next to <code>files-mcp.json</code>.</li>
+                    <li><strong>Run once from <code>files/</code>.</strong> Each replay needs a fresh setup because Assay will not overwrite a decision log.
+                        <pre><code>(cd .. &amp;&amp; python3 filesystem-replay.py)</code></pre>
+                    </li>
+                </ol>
+                <div>
+                    <h3>Expected output</h3>
+                    <pre><samp>list_directory allow
+write_file deny P_TOOL_NOT_ALLOWED
+list_directory allow
+Parent listing: Assay allowed the call; Filesystem refused the path.</samp></pre>
+                    <p>The denial is expected. Run <code>ls</code> in <code>files/</code>. You should see only <code>note.txt</code>.
+                        The attempted write did not create <code>new.txt</code>.</p>
+                    <p>The last line comes from a fourth call outside the video. Assay allowed the request to list the parent folder.
+                        The server refused the path because it was outside the configured root.</p>
+                    <details>
+                        <summary>Missing script or existing log?</summary>
+                        <p>From <code>files/</code>, check that both files are in the parent folder.</p>
+                        <pre><code>ls ../files-mcp.json ../filesystem-replay.py</code></pre>
+                        <p>If only the script is missing, save it next to the configuration in step 3.
+                            If the configuration is missing or <code>decisions.ndjson</code> already exists, restart at step 2.
+                            Keep the old log.</p>
+                    </details>
+                </div>
+            </div>
         </section>
     </main>
     <footer>

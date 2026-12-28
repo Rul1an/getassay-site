@@ -12,10 +12,10 @@ https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 
 /
-  Content-Security-Policy: default-src 'none'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self'; object-src 'none'; script-src 'sha256-6pVFwuyu4iWYoeqm1AKSLNX9X+lqHzDEkbW4/+UNxHs='; style-src 'sha256-PssQx1YWTQHIw/aykFw1JeXCfSP6o3BeylT4gb0jHTg='; upgrade-insecure-requests; worker-src 'none'
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self'; object-src 'none'; script-src 'sha256-6pVFwuyu4iWYoeqm1AKSLNX9X+lqHzDEkbW4/+UNxHs='; style-src 'sha256-nH2wicAJUrhmXDeH164hMN9KAy020xxbIW/kI/EKDGA='; upgrade-insecure-requests; worker-src 'none'
 
 /*.html
-  Content-Security-Policy: default-src 'none'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self'; object-src 'none'; script-src 'sha256-6pVFwuyu4iWYoeqm1AKSLNX9X+lqHzDEkbW4/+UNxHs='; style-src 'sha256-PssQx1YWTQHIw/aykFw1JeXCfSP6o3BeylT4gb0jHTg='; upgrade-insecure-requests; worker-src 'none'
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self'; object-src 'none'; script-src 'sha256-6pVFwuyu4iWYoeqm1AKSLNX9X+lqHzDEkbW4/+UNxHs='; style-src 'sha256-nH2wicAJUrhmXDeH164hMN9KAy020xxbIW/kI/EKDGA='; upgrade-insecure-requests; worker-src 'none'
 
 /demo/
-  Content-Security-Policy: default-src 'none'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self'; object-src 'none'; script-src 'sha256-VZspVbvo3KmDdRs4xQxcEmAt4gal67fGhM7awJfvDC0='; style-src 'sha256-HH2QYjcW8aZi+wSolZpC2yKfku9Nrav7BVacvraUIBE='; upgrade-insecure-requests; worker-src 'none'
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; connect-src 'none'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; media-src 'self'; object-src 'none'; script-src 'sha256-VZspVbvo3KmDdRs4xQxcEmAt4gal67fGhM7awJfvDC0='; style-src 'sha256-XExafJNVJMT0wGLsiyuF/yRH6SICqy4G/FmzfdXGhcQ='; upgrade-insecure-requests; worker-src 'none'

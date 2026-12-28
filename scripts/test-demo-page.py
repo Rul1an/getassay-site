@@ -53,3 +53,14 @@ for choice, policy, decision, outcome in (
     assert ("P_TOOL_NOT_ALLOWED" in run) == (decision == "deny")
 assert 'href="/demo/#repeat"' in home
 print("Recorded Filesystem runs: pass")
+
+# A visitor arriving from either policy lands below the video and its log.
+repeat = page.split('<section id="repeat"')[-1].split('</section>')[0]
+assert 'href="/#playground"' in repeat, "No return to the comparison"
+assert repeat.index("fresh") < repeat.index("(cd .. &amp;&amp; python3 filesystem-replay.py)")
+assert "pwd -P" in repeat and "ls ../files-mcp.json ../filesystem-replay.py" in repeat
+assert """list_directory allow
+write_file deny P_TOOL_NOT_ALLOWED
+list_directory allow
+Parent listing: Assay allowed the call; Filesystem refused the path.""" in repeat
+print("Local replay handoff: pass")
