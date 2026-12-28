@@ -55,3 +55,22 @@ promotion or a passing PR check does not establish what the live endpoint serves
 -   `index.html`: The landing page.
 -   `install.sh`: The installer script (served at /install.sh).
 -   `_headers`: Security headers config.
+
+## Policy playground
+
+The homepage looks up 12 precomputed Assay 9.3.0 checks in
+`assets/playground.js`. It never runs a tool or sends a visitor's input.
+The two recorded Filesystem runs below it show actual server outcomes.
+
+To replay the checks offline, save each string in `policies` as its named YAML
+file in an empty directory, preserving the final newline. Compare the SHA-256
+of each file with the corresponding row's `sha256`. Start the release binary
+with `assay-mcp-server --policy-root /absolute/path/to/that/directory`.
+After MCP initialization (stdio, 2025-11-25), call `assay_check_args` with
+each row's `input` as the arguments. Parse `result.content[0].text` as JSON
+and compare it with the complete `preflight` object.
+
+Run `python3 scripts/test-demo-page.py` to check the pinned fixture and
+`python3 scripts/test-site-headers-contract.py` to check script integrity
+and CSP. Changes to the script require updating its SHA-256 in `index.html`
+and both homepage rules in `_headers`.
