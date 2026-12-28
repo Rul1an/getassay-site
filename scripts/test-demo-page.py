@@ -75,3 +75,23 @@ write_file deny P_TOOL_NOT_ALLOWED
 list_directory allow
 Parent listing: Assay allowed the call; Filesystem refused the path.""" in repeat
 print("Local replay handoff: pass")
+
+# These are the original assay_check_args responses, not live Filesystem outcomes.
+source = (root / "assets/playground.js").read_text()
+cases = re.search(r"^const cases = (.+);$", source, re.M)[1]
+assert hashlib.sha256(cases.encode()).hexdigest() == "25d0adede4a16e5fc0d67f7b0f555ce87626664d339ab4f9d1448e9120536151"
+policies = json.loads(re.search(r"^const policies = (.+);$", source, re.M)[1])
+matrix = json.loads(cases)
+assert matrix["server"] == "9.3.0"
+expected = {"list": [True, False, False], "wide": [True]*3,
+            "scope": [True, True, False], "none": [False]*3}
+actions = re.findall(r'name="action" value="([^"]+)" data-tool="([^"]+)"', home)
+assert len(matrix["rows"]) == 12
+for key, decisions in expected.items():
+    assert f'name="rule" value="{key}"' in home
+    name = key + ".yaml"
+    rows = [r for r in matrix["rows"] if r["input"]["policy"] == name]
+    assert actions == [(r["input"]["arguments"]["path"], r["input"]["tool"]) for r in rows], name
+    assert [r["preflight"]["allowed"] for r in rows] == decisions
+    assert all(r["sha256"] == hashlib.sha256(policies[name].encode()).hexdigest() for r in rows)
+print("Precomputed playground matrix: pass")

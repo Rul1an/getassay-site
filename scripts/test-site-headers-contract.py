@@ -57,19 +57,24 @@ def main() -> None:
     html_csp = rules.get("/*.html", {}).get("content-security-policy")
     assert root_csp and root_csp == html_csp, "root and HTML routes must share one CSP"
 
-    check_policy(html, root_csp)
+    check_policy(html, root_csp, "appearance", "playground")
     demo = (ROOT / "demo/index.html").read_text()
-    check_policy(demo, rules["/demo/"]["content-security-policy"])
+    check_policy(demo, rules["/demo/"]["content-security-policy"], "appearance")
     print("site headers contract: pass")
 
 
-def check_policy(html: str, policy: str) -> None:
-    digest = hashlib.sha256((ROOT / "assets/appearance.js").read_bytes()).digest()
-    sri = "sha256-" + base64.b64encode(digest).decode()
-    script = f'<script src="/assets/appearance.js" integrity="{sri}"></script>'
-    assert html.count(script) == 1, "theme script must match its integrity pin"
+def check_policy(html: str, policy: str, *assets: str) -> None:
     assert '<select id="theme" aria-label="Theme"' in html
-    metadata = html.replace(script, "")
+    metadata = html
+    pins = []
+    for asset in assets:
+        path = f"assets/{asset}.js"
+        digest = hashlib.sha256((ROOT / path).read_bytes()).digest()
+        sri = "sha256-" + base64.b64encode(digest).decode()
+        script = f'<script src="/{path}" integrity="{sri}"></script>'
+        assert html.count(script) == 1, f"{path} must match its integrity pin"
+        metadata = metadata.replace(script, "")
+        pins.append(f"'{sri}'")
     required = {
         "default-src 'none'",
         "base-uri 'none'",
@@ -80,7 +85,7 @@ def check_policy(html: str, policy: str) -> None:
         "img-src 'self' data:",
         "media-src 'self'",
         "object-src 'none'",
-        f"script-src {inline_hash(metadata, 'script')} '{sri}'",
+        f"script-src {inline_hash(metadata, 'script')} {' '.join(pins)}",
         f"style-src {inline_hash(html, 'style')}",
         "upgrade-insecure-requests",
         "worker-src 'none'",
