@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/assets/appearance.js" integrity="sha256-mSGqTP/UE3gZoFC3Nb69sMLc8v1O67Miz30Q5I7aPpw="></script>
+    <title>MCP Policy Playground – Test file permissions with Assay</title>
+    <meta name="description" content="Compare four MCP policies for list_directory and write_file. Inspect the YAML, share a decision and reproduce it offline with Assay 9.3.0. No AI account required.">
+    <link rel="canonical" href="https://getassay.dev/playground/">
+    <link rel="icon" href="/assets/assay.svg" type="image/svg+xml">
+    <meta property="og:title" content="MCP Policy Playground · Assay">
+    <meta property="og:description" content="Can an agent write new.txt without changing note.txt? Try four policies, then replay your choice locally.">
+    <style>
+        @font-face {
+            font-family: "Space Grotesk";
+            font-weight: 300 700;
+            font-display: swap;
+            src: url("/assets/space-grotesk.woff2") format("woff2");
+        }
+
+        :root {
+            --ink: light-dark(#101a1a, #f5f7f8);
+            --muted: light-dark(#405052, #b7bec4);
+            --line: light-dark(#d0dcd8, #2b3034);
+            --accent: light-dark(#00674f, #60e8b8);
+            --display: "Space Grotesk", sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font: 1.0625rem/1.6 system-ui, sans-serif;
+            background: light-dark(#fff, #0a0b0d);
+            color: var(--muted);
+        }
+        h1, h2, p, figure { margin: 0; }
+        h1, h2, .logo { font-family: var(--display); color: var(--ink); }
+        a { color: var(--accent); text-underline-offset: .22em; }
+        a:hover, summary:hover { color: var(--ink); }
+        :focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+        ::selection { color: light-dark(white, #06120e); background: var(--accent); }
+        code { font: .94em Menlo, monospace; color: var(--ink); overflow-wrap: anywhere; }
+        .container { width: min(91%, 1240px); margin: auto; }
+        header, nav, .logo, footer, figcaption, .hosts {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        header, footer, figcaption { justify-content: space-between; }
+        header { padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+        .logo { gap: .55rem; font-size: 1.7rem; font-weight: 700; letter-spacing: -.04em; }
+        .logo svg { color: var(--accent); }
+        header a, .hosts a { text-decoration: none; }
+        nav a, .hosts a { color: var(--ink); padding: .6rem 0; }
+        nav a:hover, .hosts a:hover { color: var(--accent); text-decoration: underline; }
+
+        summary { cursor: pointer; color: var(--ink); padding: .9rem 0; }
+        summary::marker { color: var(--accent); }
+        #preflight > p:first-child { margin: .9rem 0 1.65rem; }
+        .bench, .samples { display: grid; grid-template-columns: 41fr 55fr; gap: 1.25rem 4%; }
+        .bench fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
+        .bench legend { padding: 0; color: var(--ink); font: 650 1.25rem/1.3 var(--display); margin-bottom: .75rem; }
+        .bench label {
+            display: flex; align-items: center; gap: .45rem; cursor: pointer;
+            min-height: 48px; padding: .6rem .8rem; color: var(--ink);
+            border: 1px solid transparent; border-bottom-color: var(--line);
+        }
+        .bench label:hover { background: light-dark(#f2f7f5, #171b1c); }
+        .bench label:has(:checked) {
+            border-color: var(--accent); background: light-dark(#e2f6ee, #10251f);
+            border-radius: 7px;
+        }
+        .bench input { accent-color: var(--accent); margin: 0 .25rem 0 0; width: 1rem; height: 1rem; flex: none; }
+        .bench label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+        .calls b { margin-left: auto; font-size: .95rem; }
+        .calls [data-state="allow"] { color: var(--accent); }
+        .calls [data-state="deny"] { color: light-dark(#a42a20, #ff9a8f); }
+        .bench [role="status"] { border-left: 3px solid var(--line); padding-left: .85rem; margin-top: 1rem; font-size: 1rem; min-height: 4.8em; }
+        .bench strong { display: block; color: var(--ink); }
+        .basis { margin-top: 1.25rem; font-size: .94rem; }
+        #preflight details, #recordings { border-top: 1px solid var(--line); }
+        .samples { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .samples pre { margin: .4rem 0 0; padding: .9rem; font: .88rem/1.6 Menlo, monospace; color: var(--ink); background: light-dark(#f2f6f5,#15191a); white-space: pre-wrap; overflow-wrap: anywhere; }
+        @media (max-width: 960px) {
+            .bench, .samples { grid-template-columns: minmax(0, 1fr); }
+            .rules { display: grid; grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 520px) {
+            .bench label { padding: .5rem .35rem; font-size: .95rem; gap: .3rem; }
+            .bench legend { font-size: 1.1rem; }
+            .rules label { line-height: 1.35; }
+            .bench input { margin: 0; }
+            .calls b { font-size: .86rem; }
+            #preflight > p:first-child { margin-bottom: 1rem; }
+        }
+        :root { color-scheme: light dark; }
+        :root[data-theme="dark"] { color-scheme: dark; }
+        :root[data-theme="light"] { color-scheme: light; }
+        #theme {
+            font: 500 .9rem system-ui, sans-serif;
+            color: var(--ink);
+            background: light-dark(#f3f6f5, #181a1f);
+            border: 1px solid light-dark(#74827e, #687077);
+            border-radius: .45rem;
+            padding: 0 .2rem;
+            min-height: 2.75rem;
+            cursor: pointer;
+        }
+
+        .container { max-width: 1080px; }
+        main { padding: 2rem 0 3rem; }
+        h1 { font-size: 2.8rem; letter-spacing: -.04em; line-height: 1.12; }
+        h2 { font-size: 1.35rem; line-height: 1.3; }
+        #preflight > p:first-child { margin: .55rem 0 1.5rem; }
+        .actions:not([hidden]) { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+        button, .actions a {
+            font: 600 .95rem/1.35 system-ui, sans-serif; color: var(--ink);
+            border: 1px solid light-dark(#84948f,#6c7875); background: transparent;
+            padding: .7rem 1rem; cursor: pointer; border-radius: .45rem;
+        }
+        .actions a { text-decoration: none; }
+        button:hover, .actions a:hover { border-color: var(--accent); }
+        #copy-policy { background: var(--accent); color: light-dark(white,#06120e); border-color: transparent; }
+        #notice { font-size: .94rem; min-height: 1.7rem; color: var(--accent); }
+        #manual { width: 100%; min-height: 6rem; }
+        .basis { margin: 0 0 .85rem; }
+        details, section { border-top: 1px solid var(--line); }
+        details p { margin-bottom: .85rem; max-width: 70ch; }
+        section { margin-top: 1rem; padding: 1.5rem 0; }
+        .scenario { display: grid; grid-template-columns: 31% 1fr; gap: 1rem; margin-top: 1rem; }
+        .scenario a { font-weight: 600; }
+        .scenario p { max-width: 64ch; }
+        #replay { scroll-margin-top: 1rem; }
+        #replay pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+        #replay p { margin-top: .75rem; max-width: 69ch; }
+        footer { border-top: 1px solid var(--line); padding: 1rem 0; font-size: .9rem; flex-wrap: wrap; }
+        @media (max-width: 650px) {
+            header, nav { gap: .7rem; }
+            .logo { font-size: 1.35rem; gap: .25rem; }
+            nav a { font-size: .9rem; }
+            main { padding-top: 1.35rem; }
+            h1 { font-size: 1.95rem; }
+            .scenario { grid-template-columns: 1fr; gap: .3rem; }
+            .actions { gap: .45rem; }
+            button, .actions a { padding-inline: .7rem; font-size: .9rem; }
+        }
+        @media (max-width: 420px) {
+            nav a:first-child { display: none; }
+            h1 { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                </svg>
+                Assay
+            </a>
+            <nav>
+                <a href="https://github.com/Rul1an/assay">GitHub</a>
+                <a href="https://docs.getassay.dev">Docs</a>
+                <select id="theme" aria-label="Theme" title="Theme · System follows your device" hidden>
+                    <option value="auto">System</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </nav>
+        </header>
+
+        <main id="playground">
+            <h1>MCP policy playground</h1>
+            <div id="preflight" hidden>
+                <p>Can your agent write <code>new.txt</code> but leave <code>note.txt</code> alone? Change a rule or select a request.</p>
+                    <div class="bench">
+                        <fieldset class="rules">
+                            <legend>Choose a policy</legend>
+                            <label><input type="radio" name="rule" value="list">List only</label>
+                            <label><input type="radio" name="rule" value="wide">List and write any path</label>
+                            <label><input type="radio" name="rule" value="scope" checked><span>List and write <code>new.txt</code> only</span></label>
+                            <label><input type="radio" name="rule" value="none">Block all tools</label>
+                        </fieldset>
+                        <div>
+                            <fieldset class="calls">
+                                <legend>Inspect a request</legend>
+                                <label><input type="radio" name="action" value="." data-tool="list_directory">List folder<b></b></label>
+                                <label><input type="radio" name="action" value="new.txt" data-tool="write_file">Write <code>new.txt</code><b></b></label>
+                                <label><input type="radio" name="action" value="note.txt" data-tool="write_file" checked>Write <code>note.txt</code><b></b></label>
+                            </fieldset>
+                            <p role="status" aria-atomic="true"></p>
+                        </div>
+                    </div>
+                <div class="actions">
+                    <button id="copy-policy">Copy policy</button>
+                    <button id="share">Copy link</button>
+                    <a href="#replay">Run locally ↓</a>
+                </div>
+                <div id="notice" role="status"></div>
+                <textarea id="manual" readonly hidden aria-label="Select and copy manually"></textarea>
+                <p class="basis">Precomputed with Assay 9.3.0. No tools run here. An allowed request can still fail at the server.</p>
+                    <details>
+                        <summary>Inspect the policy, request and result</summary>
+                        <p>These examples use relative paths. For a real server, match the exact path your client sends. An allowed request can still fail at the server.</p>
+                        <div class="samples">
+                            <div>Policy YAML<pre id="sample-policy"></pre></div>
+                            <div><code>assay_check_args</code> input<pre id="sample-call"></pre></div>
+                            <div>Preflight result<pre id="sample-answer"></pre></div>
+                        </div>
+                    </details>
+            </div>
+            <p id="fallback">The interactive controls require JavaScript. You can still read the examples below or <a href="/demo/">watch the Filesystem demo</a>.</p>
+            <section id="replay" hidden>
+                <h2>Replay this check locally</h2>
+                <p id="target"></p>
+                <p>Install <a href="https://github.com/Rul1an/assay/releases/tag/v9.3.0">Assay 9.3.0</a> and put <code>assay-mcp-server</code> on your PATH. Download the Python file for this selection, inspect it and run it from your downloads folder with Python 3.9+.</p>
+                <p><a id="download" download>Download the replay</a></p>
+                <pre><code id="command"></code></pre>
+                <p>The script checks the policy in a temporary directory with <code>assay_check_args</code> and compares the full answer to the recorded result. A match means the check agrees, even for a blocked request. It never calls a Filesystem server.</p>
+            </section>
+            <section>
+                <h2>Three MCP policy examples</h2>
+                <div class="scenario">
+                    <a href="?example=list-new">Block all writes</a>
+                    <p>Allow only <code>list_directory</code>. A request to write <code>new.txt</code> fails with <code>E_TOOL_NOT_ALLOWED</code> because <code>write_file</code> is missing from the allowlist.</p>
+                </div>
+                <div class="scenario">
+                    <a href="?example=scope-note">Limit writes to one path</a>
+                    <p>Allow <code>write_file</code> with a schema that requires <code>path</code> to equal <code>new.txt</code>. Writing <code>note.txt</code> fails with <code>E_ARG_SCHEMA</code>. Overwriting <code>new.txt</code> is still allowed.</p>
+                </div>
+                <div class="scenario">
+                    <a href="?example=wide-note">Spot an overly broad rule</a>
+                    <p>Allow both tools without a schema. Writing <code>note.txt</code> now passes with an <code>E_TOOL_UNCONSTRAINED</code> warning. Assay did not restrict the path.</p>
+                </div>
+            </section>
+            <details>
+                <summary>What does this prove?</summary>
+                <p>These checks compare argument strings. They cannot establish where a path resolves or whether a file changed. For a real setup, match the path your client sends and check the server’s own access rules.</p>
+                <p><a href="/demo/">Watch a separate, recorded write denial</a> or <a href="https://docs.getassay.dev/guides/block-mcp-tool-calls/">set up enforcement in your editor</a>.</p>
+            </details>
+        </main>
+        <footer><a href="/">Assay home</a><span>No telemetry. No tracking cookies.</span></footer>
+    </div>
+    <textarea id="template" hidden readonly>#!/usr/bin/env python3
+"""Replay one Assay argument check, without invoking the requested tool."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+case = json.loads(__CASE__)
+args = case["input"]
+policy = case["yaml"].encode("utf-8")
+if hashlib.sha256(policy).hexdigest() != case["sha256"]:
+    raise SystemExit("Policy bytes do not match the recorded digest.")
+
+requests = [
+    {"id": 1, "method": "initialize", "params": {
+        "protocolVersion": "2025-11-25", "capabilities": {},
+        "clientInfo": {"name": "demo", "version": "1"}}},
+    {"method": "notifications/initialized"},
+    {"id": 2, "method": "tools/call",
+     "params": {"name": "assay_check_args", "arguments": args}},
+]
+wire = "".join(json.dumps(dict(jsonrpc="2.0", **r)) + "\n" for r in requests)
+with tempfile.TemporaryDirectory() as root:
+    (Path(root) / args["policy"]).write_bytes(policy)
+    try:
+        proc = subprocess.run(["assay-mcp-server", "--policy-root", root],
+                              input=wire, text=True, capture_output=True,
+                              check=True, timeout=15)
+    except FileNotFoundError:
+        raise SystemExit("Put assay-mcp-server on PATH and try again.")
+
+hello, response = map(json.loads, proc.stdout.splitlines())
+info = hello["result"]["serverInfo"]
+if hello["id"] != 1 or info["name"] != "assay-mcp-server" or info["version"] != case["server"]:
+    raise SystemExit("Expected assay-mcp-server " + case["server"])
+expected_error = not case["preflight"]["allowed"]
+if response["id"] != 2 or response["result"].get("isError") is not expected_error:
+    raise SystemExit("The preflight did not return a decision.")
+actual = json.loads(response["result"]["content"][0]["text"])
+print(json.dumps(actual, indent=2))
+if json.dumps(actual, sort_keys=True) != json.dumps(case["preflight"], sort_keys=True):
+    raise SystemExit("Mismatch. The result differs from the recorded decision.")
+print("Match:", args["tool"], args["arguments"]["path"],
+      "allowed" if actual["allowed"] else "blocked")
+</textarea>
+    <script src="/assets/playground.js" integrity="sha256-ps7v6jQN7fiiu87gZFKEtFNs4G+hQnyCg28EgTgVElI="></script>
+</body>
+
+</html>

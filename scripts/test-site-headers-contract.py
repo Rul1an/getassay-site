@@ -60,6 +60,8 @@ def main() -> None:
     check_policy(html, root_csp, "appearance", "playground")
     demo = (ROOT / "demo/index.html").read_text()
     check_policy(demo, rules["/demo/"]["content-security-policy"], "appearance")
+    play = (ROOT / "playground/index.html").read_text()
+    check_policy(play, rules["/playground/"]["content-security-policy"], "appearance", "playground")
     print("site headers contract: pass")
 
 
@@ -75,6 +77,8 @@ def check_policy(html: str, policy: str, *assets: str) -> None:
         assert html.count(script) == 1, f"{path} must match its integrity pin"
         metadata = metadata.replace(script, "")
         pins.append(f"'{sri}'")
+    if "<script" in metadata:
+        pins.insert(0, inline_hash(metadata, "script"))
     required = {
         "default-src 'none'",
         "base-uri 'none'",
@@ -85,7 +89,7 @@ def check_policy(html: str, policy: str, *assets: str) -> None:
         "img-src 'self' data:",
         "media-src 'self'",
         "object-src 'none'",
-        f"script-src {inline_hash(metadata, 'script')} {' '.join(pins)}",
+        "script-src " + " ".join(pins),
         f"style-src {inline_hash(html, 'style')}",
         "upgrade-insecure-requests",
         "worker-src 'none'",

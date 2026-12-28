@@ -1,4 +1,8 @@
 """Check the Filesystem watch page and its discovery paths offline."""
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest.mock import patch
+
 import hashlib
 import html
 import json
@@ -95,3 +99,48 @@ for key, decisions in expected.items():
     assert [r["preflight"]["allowed"] for r in rows] == decisions
     assert all(r["sha256"] == hashlib.sha256(policies[name].encode()).hexdigest() for r in rows)
 print("Precomputed playground matrix: pass")
+
+# The homepage and standalone view must offer the same verified inputs.
+play = (root / "playground/index.html").read_text()
+play_url = site + "/playground/"
+assert [loc.text for loc in locations].count(play_url) == 1 and play_url in (root / "llms.txt").read_text()
+assert f'<link rel="canonical" href="{play_url}">' in play
+assert 'href="/playground/"' in home
+assert re.findall(r'<div class="bench">.*?</fieldset>.*?</fieldset>', play, re.S) == \
+       re.findall(r'<div class="bench">.*?</fieldset>.*?</fieldset>', home, re.S)
+assert set(re.findall(r'href="\?example=([^"]+)"', play)) == {"list-new", "scope-note", "wide-note"}
+assert "assay_check_args" in play and "E_ARG_SCHEMA" in play
+print("Standalone playground entry and scenarios: pass")
+
+# Exercise the download template with both MCP envelopes, without a server in CI.
+template = re.search(r'<textarea id="template"[^>]*>(.*?)</textarea>', play, re.S)[1]
+assert template.count("__CASE__") == 1
+
+
+def replay(row, is_error, answer):
+    case = dict(row, server=matrix["server"], yaml=policies[row["input"]["policy"]])
+    script = template.replace("__CASE__", json.dumps(json.dumps(case)))
+    info = {"name": "assay-mcp-server", "version": matrix["server"]}
+    hello = {"id": 1, "result": {"serverInfo": info}}
+    result = {"isError": is_error, "content": [{"type": "text", "text": json.dumps(answer)}]}
+    with patch("subprocess.run") as run, redirect_stdout(StringIO()) as output:
+        run.return_value.stdout = json.dumps(hello) + "\n" + json.dumps({"id": 2, "result": result})
+        exec(compile(script, "download.py", "exec"), {})
+        request = json.loads(run.call_args.kwargs["input"].splitlines()[-1])
+        assert request["params"] == {"name": "assay_check_args", "arguments": row["input"]}
+        assert "Match:" in output.getvalue()
+
+
+for row in matrix["rows"]:
+    answer = row["preflight"]
+    replay(row, not answer["allowed"], answer)
+allowed = matrix["rows"][0]
+answer = allowed["preflight"]
+for flag, body in [(True, answer), (False, dict(answer, allowed=False))]:
+    try:
+        replay(allowed, flag, body)
+    except SystemExit as error:
+        assert error.code
+    else:
+        raise AssertionError("Unexpected replay match")
+print("Local replay template: pass")
