@@ -32,3 +32,25 @@
         }
     });
 })();
+
+// Keep commands selectable even when clipboard access is unavailable.
+document.addEventListener("DOMContentLoaded", () => {
+    if (!navigator.clipboard?.writeText) return;
+    for (const code of document.querySelectorAll("pre > code")) {
+        const button = document.createElement("button");
+        button.textContent = "Copy command";
+        button.setAttribute("aria-live", "polite");
+        let reset;
+        button.addEventListener("click", async () => {
+            clearTimeout(reset);
+            try {
+                await navigator.clipboard.writeText(code.textContent);
+                button.textContent = "Copied";
+            } catch {
+                button.textContent = "Select the text to copy";
+            }
+            reset = setTimeout(() => { button.textContent = "Copy command"; }, 2500);
+        });
+        code.parentElement.before(button);
+    }
+});

@@ -1,4 +1,6 @@
 """Check the Filesystem watch page and its discovery paths offline."""
+import hashlib
+import html
 import json
 import re
 from datetime import datetime
@@ -58,6 +60,11 @@ print("Recorded Filesystem runs: pass")
 assert '<section id="repeat"' in page
 repeat = page.split('<section id="repeat"')[-1].split('</section>')[0]
 assert 'href="/#playground"' in repeat, "No return to the comparison"
+# First shell block in assay@33bbfa88c79aa898d81bfe939dc7ca8634836513
+# docs/guides/editor-mcp-recipe.md, Try the Filesystem server with Claude Code.
+setup = html.unescape(re.findall(r"<pre><code>(.*?)</code>", repeat, re.S)[1])
+assert hashlib.sha256(setup.encode()).hexdigest() == "fa4d247adc80027a907cdf450518ff89f61cc59db7ec0d7c596f0a9cabd20945"
+assert "Replay script saved" in repeat
 assert repeat.index("fresh") < repeat.index("curl -fsSL https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py") < repeat.index("(cd .. &amp;&amp;\n python3 filesystem-replay.py)")
 assert "pwd -P" in repeat and "ls ../files-mcp.json ../filesystem-replay.py" in repeat
 assert """list_directory allow

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="/assets/appearance.js" integrity="sha256-B1+2bjRkDBE+L4R6LDFlVyXQAea7DWbCcLoNnmmdqMU="></script>
+    <script src="/assets/appearance.js" integrity="sha256-wxkUZo2C/1pkU2cP5LRbpcuZbbZ7cuS2L+Xm5DqDE3A="></script>
     <title>Watch Assay block an MCP file write | 16-second demo</title>
     <meta name="description" content="Watch Assay allow folder listings and block write_file on a local Filesystem MCP server. Inspect the decision log and repeat the demo without an AI account.">
     <link rel="canonical" href="https://getassay.dev/demo/">
@@ -102,6 +102,18 @@
             color: var(--ink);
             margin: .85rem 0;
         }
+        button {
+            display: block;
+            margin-top: .5rem;
+            padding: .6rem .8rem;
+            border: 1px solid currentColor;
+            border-radius: .45rem;
+            background: transparent;
+            color: var(--accent);
+            font: 600 .9rem system-ui, sans-serif;
+            cursor: pointer;
+        }
+        button:hover { color: var(--ink); }
         pre code { display: block; user-select: all; -webkit-user-select: all; }
         samp { font: inherit; }
         summary { cursor: pointer; color: var(--accent); padding: .75rem 0; }
@@ -123,7 +135,7 @@
             .primary, .primary:hover { color: white; }
             #theme { display: none; }
         }
-        video a { display: inline-block; padding: 1rem; color: #60e8b8; }
+        video a, video a:hover { display: inline-block; padding: 1rem; color: #60e8b8; }
         :root { color-scheme: light dark; }
         :root[data-theme="dark"] { color-scheme: dark; }
         :root[data-theme="light"] { color-scheme: light; }
@@ -206,13 +218,54 @@ export PATH="$bin:$PATH" &amp;&amp;
 assay version</code></pre>
                         </details>
                     </li>
-                    <li><strong>Set up a fresh folder.</strong> Run only the first code block in the
+                    <li><strong>Set up a fresh folder.</strong> Run the setup below from the
                         <a href="https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code">Filesystem recipe</a>.
-                        Stop at <code>pwd -P</code>. It prints the path to <code>files/</code>. Skip the Claude Code steps.</li>
+                        It installs the server, configures the policy and leaves you in <code>files/</code>.
+                        <details>
+                            <summary>Show setup commands</summary>
+                            <pre><code>assay version   # Check that this prints 9.3.0 before continuing.
+trial=$(mktemp -d)
+cd "$trial"
+mkdir files
+printf 'hello\n' &gt; files/note.txt
+npm install --prefix . --save-exact --no-audit --no-fund \
+  @modelcontextprotocol/server-filesystem@2.4.0 @modelcontextprotocol/server@2.4.0 zod@4.6.7
+
+cat &gt; policy.yaml &lt;&lt;'YAML'
+version: "2.0"
+name: filesystem-demo
+tools:
+  allow: [list_directory]
+tool_pins:
+  list_directory:
+    server_id: filesystem-demo
+    tool_name: list_directory
+    schema_hash: b82677a25149a3481a3c05f4b769b1c6496911bac868335e54170e09c24d1e66
+    meta_hash: 84269f4112b7b01d224f3b629f221c26674334d8ebc7a60cd7fbe2fafbd34b44
+YAML
+
+node - "$(command -v assay)" &lt;&lt;'JS'
+const fs = require('node:fs');
+const path = require('node:path');
+const args = [
+  'mcp', 'wrap', '--policy', path.resolve('policy.yaml'), '--label', 'filesystem-demo',
+  '--event-source', 'assay://demo/filesystem', '--decision-log', path.resolve('decisions.ndjson'),
+  '--decision-log-new', '--', process.execPath,
+  path.resolve('node_modules/@modelcontextprotocol/server-filesystem/dist/index.js'),
+  '--confine-roots', fs.realpathSync('files')
+];
+fs.writeFileSync('files-mcp.json', JSON.stringify({mcpServers: {files: {command: process.argv[2], args}}}));
+JS
+cd files
+pwd -P</code></pre>
+                        </details>
+                        Check that the last line prints a path ending in <code>/files</code>.</li>
                     <li><strong>Save the script.</strong> From <code>files/</code>, download the
                         <a href="https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py">9.3.0 replay script</a>
-                        next to <code>files-mcp.json</code>. Check that the download succeeds before continuing.
-                        <pre><code>(set -C &amp;&amp; curl -fsSL https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py &gt; ../filesystem-replay.py)</code></pre>
+                        next to <code>files-mcp.json</code>. Continue only when you see <samp>Replay script saved</samp>.
+                        <pre><code>(set -C &amp;&amp;
+ curl -fsSL https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py &gt; ../filesystem-replay.py) &amp;&amp;
+echo "Replay script saved"</code></pre>
                     </li>
                     <li><strong>Run once from <code>files/</code>.</strong> Each replay needs a fresh setup because Assay will not overwrite a decision log.
                         <pre><code>(cd .. &amp;&amp;
