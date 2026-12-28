@@ -5,9 +5,77 @@ const policies = {"list.yaml": "version: \"2.0\"\nname: demo\ntools:\n  allow: [
 
     const panel = document.querySelector('#preflight');
     const actions = [...panel.querySelectorAll('input[name="action"]')];
-    const output = panel.querySelector('[role="status"]');
+    const output = panel.querySelector('.bench [role="status"]');
     const example = panel.querySelector('details');
     const choice = name => panel.querySelector('input[name="' + name + '"]:checked').value;
+
+    const standalone = document.querySelector('#replay');
+    const handoff = document.querySelector('#handoff');
+    const notice = document.querySelector('#notice');
+    const manual = document.querySelector('#manual');
+    const download = document.querySelector('#download');
+    const key = row => row.input.policy.split('.')[0] + '-' +
+        (row.input.arguments.path === '.' ? 'folder' : row.input.arguments.path.split('.')[0]);
+    const link = row => '/playground/?example=' + key(row);
+
+    // Per-tab counts only. No identifiers, event payloads or network requests.
+    function count(event) {
+        try {
+            const name = 'assay.playground.' + event;
+            sessionStorage.setItem(name, String(Number(sessionStorage.getItem(name)) + 1));
+        } catch { /* Storage is optional. */ }
+    }
+
+    function prepareReplay(row, title) {
+        const name = 'assay-' + key(row) + '.py';
+        const data = { ...row, server: cases.server, yaml: policies[row.input.policy] };
+        const script = document.querySelector('#template').value.replace('__CASE__',
+            () => JSON.stringify(JSON.stringify(data)));
+        if (download.hasAttribute('href')) URL.revokeObjectURL(download.href);
+        download.href = URL.createObjectURL(new Blob([script], { type: 'text/plain' }));
+        download.download = name;
+        download.textContent = 'Download ' + name;
+        document.querySelector('#command').textContent = 'python3 -I ' + name;
+        document.querySelector('#target').textContent = row.input.policy + ' · ' + title;
+    }
+
+    let current;
+    async function copy(kind) {
+        const row = current;
+        if (!row) return;
+        const policy = kind === 'policy';
+        const text = policy ? policies[row.input.policy] : 'https://getassay.dev' + link(row);
+        try {
+            await navigator.clipboard.writeText(text);
+            count('copy-' + kind);
+            if (current !== row) return;
+            manual.hidden = true;
+            notice.textContent = policy ? 'Policy copied.' : 'Link copied with this policy and request.';
+        } catch {
+            if (current !== row) return;
+            notice.textContent = 'Copy the selected text manually.';
+            manual.value = text;
+            manual.hidden = false;
+            manual.focus();
+            manual.select();
+        }
+    }
+
+    const id = new URLSearchParams(location.search).get('example');
+    const initial = cases.rows.find(item => key(item) === id);
+    if (standalone) {
+        const row = initial;
+        if (row) {
+            for (const radio of panel.querySelectorAll('input')) {
+                radio.checked = radio.name === 'rule' ? radio.value + '.yaml' === row.input.policy :
+                    radio.value === row.input.arguments.path && radio.dataset.tool === row.input.tool;
+            }
+        }
+        document.querySelector('#copy-policy').onclick = () => copy('policy');
+        document.querySelector('#share').onclick = () => copy('link');
+        download.onclick = () => count('download-request');
+        count('open');
+    }
 
     function render() {
         const policy = choice('rule') + '.yaml';
@@ -20,6 +88,14 @@ const policies = {"list.yaml": "version: \"2.0\"\nname: demo\ntools:\n  allow: [
             state.textContent = !row ? 'Unknown' : row.preflight.allowed ? 'Allowed' : 'Blocked';
             state.dataset.state = !row ? 'unknown' : row.preflight.allowed ? 'allow' : 'deny';
             if (action.checked) selected = row;
+        }
+        current = selected;
+        if (handoff) handoff.href = selected ? link(selected) : '/playground/';
+        if (standalone) {
+            standalone.hidden = !selected;
+            notice.textContent = '';
+            manual.hidden = true;
+            panel.querySelector('.actions').hidden = !selected;
         }
         example.hidden = !selected;
         if (!selected) {
@@ -41,14 +117,28 @@ const policies = {"list.yaml": "version: \"2.0\"\nname: demo\ntools:\n  allow: [
             ? 'The path matches new.txt. This rule also allows overwriting that file.'
             : 'Open the preflight result below for the full response.');
         output.replaceChildren(title, detail);
+        if (standalone) prepareReplay(selected, title.textContent);
         panel.querySelector('#sample-policy').textContent = policies[policy];
         panel.querySelector('#sample-call').textContent = JSON.stringify(input, null, 2);
         panel.querySelector('#sample-answer').textContent = JSON.stringify(preflight, null, 2);
     }
 
-    panel.addEventListener('change', render);
-    window.addEventListener('pageshow', render);
+    panel.addEventListener('change', () => {
+        render();
+        if (standalone && current) {
+            history.replaceState(null, '', link(current));
+            count('change');
+        }
+    });
+    window.addEventListener('pageshow', event => {
+        if (event.persisted || !standalone) render();
+    });
     render();
     panel.hidden = false;
-    document.querySelector('#recordings').open = false;
+    if (standalone) {
+        document.querySelector('#fallback').hidden = true;
+        if (id !== null && !initial) notice.textContent = 'Unknown example. Showing the default policy instead.';
+    } else {
+        document.querySelector('#recordings').open = false;
+    }
 })();

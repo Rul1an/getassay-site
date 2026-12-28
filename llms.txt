@@ -6,6 +6,8 @@ With an explicit tool allowlist, the enforcing wrapper rejects unlisted tools. O
 
 ## Docs
 
+- [MCP policy playground](https://getassay.dev/playground/): Compare four precomputed Assay 9.3.0 policies, copy the YAML and reproduce one argument check locally. No Filesystem action is performed.
+
 - [Watch Assay block an MCP file write](https://getassay.dev/demo/): A 16-second replay, the first three policy decisions, and instructions to reproduce them without a model.
 
 - [Block MCP tool calls](https://docs.getassay.dev/guides/block-mcp-tool-calls/): Allow folder listings and block writes in Claude Code, Codex or Cursor using a local stdio wrapper.

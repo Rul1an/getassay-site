@@ -74,3 +74,31 @@ Run `python3 scripts/test-demo-page.py` to check the pinned fixture and
 `python3 scripts/test-site-headers-contract.py` to check script integrity
 and CSP. Changes to the script require updating its SHA-256 in `index.html`
 and both homepage rules in `_headers`.
+
+### Share and replay
+
+The standalone page at `/playground/` uses the homepage fixtures and script.
+A link like `/playground/?example=scope-note` selects a fixed policy and request.
+The address never includes the policy text or request payload. The three
+examples also have static explanations for people browsing without JavaScript.
+
+Choose **Run locally** and download the generated Python file. Inspect it and
+run the displayed command with Assay 9.3.0's `assay-mcp-server` on PATH.
+A zero exit means the recorded argument check matched, including the expected
+MCP error flag for denials. This does not test the wrapper, server or filesystem.
+The offline contract uses simulated replies. For release verification, replay
+all twelve downloads with the named binary and compare the results.
+
+### Local counts
+
+The standalone page counts opens, selection changes, successful clipboard
+writes (policy and link separately) and download requests per tab. To inspect
+a test session in the browser console:
+
+```js
+console.table(Object.entries(sessionStorage).filter(([k]) => k.startsWith('assay.playground.')))
+```
+
+Storage is optional. There is no reporting endpoint, cross-visitor aggregation
+or inference of installs, completed replays or actual sharing. Use existing
+site traffic reports for aggregate page requests where available.
