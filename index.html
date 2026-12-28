@@ -37,7 +37,7 @@
         :root {
             --bg: #09090b;
             --fg: #e4e4e7;
-            --muted: #71717a;
+            --muted: #a1a1aa;
             --border: #27272a;
             --surface: #18181b;
             --surface-hover: #27272a;
@@ -184,6 +184,14 @@
             background: var(--surface-hover);
         }
 
+        @media (max-width: 480px) {
+            .hero { padding-top: 1.5rem; }
+            .pill { margin-bottom: 1rem; }
+            h1 { font-size: 2rem; }
+            .subtitle { font-size: 1rem; margin-bottom: 1.5rem; }
+            .cta-group { flex-direction: column; }
+        }
+
         /* Video Container */
         .video-wrapper {
             position: relative;
@@ -208,7 +216,7 @@
         .features {
             padding: 6rem 0;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
             gap: 1.5rem;
         }
 
@@ -238,6 +246,8 @@
             color: var(--muted);
             font-size: 0.95rem;
         }
+
+        .card a { color: var(--accent); }
 
         .card-icon {
             width: 32px;
@@ -294,11 +304,11 @@
         <section class="hero">
             <div class="pill">runs offline • no telemetry • rust native</div>
             <h1>Check MCP tool calls<br>against a policy.</h1>
-            <p class="subtitle">Route a local MCP server through Assay to check tool names and arguments against your policy.
-                Review the recorded decisions offline.</p>
+            <p class="subtitle">Allow a folder listing, block a file write and inspect both decisions.
+                Try the Filesystem MCP demo without an AI account.</p>
 
             <div class="cta-group">
-                <a href="https://github.com/Rul1an/assay" class="btn btn-primary">Try it on GitHub</a>
+                <a href="https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code" class="btn btn-primary">Try the local demo</a>
                 <a href="https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=Rul1an/assay"
                     class="btn btn-secondary">Open in Codespace</a>
             </div>
@@ -315,7 +325,8 @@
             <div class="card">
                 <div class="card-icon">⚡</div>
                 <h3>Local enforcement</h3>
-                <p>The stdio wrapper checks a routed tool request before forwarding it to the server.</p>
+                <p>The stdio wrapper checks a routed tool request before forwarding it to the server.
+                    <a href="https://docs.getassay.dev/guides/own-server-pins/#when-a-pinned-tool-stops-working">Troubleshoot a blocked pinned tool</a>.</p>
             </div>
             <div class="card">
                 <div class="card-icon">🔒</div>
