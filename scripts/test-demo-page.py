@@ -85,12 +85,13 @@ matrix = json.loads(cases)
 assert matrix["server"] == "9.3.0"
 expected = {"list": [True, False, False], "wide": [True]*3,
             "scope": [True, True, False], "none": [False]*3}
+actions = re.findall(r'name="action" value="([^"]+)" data-tool="([^"]+)"', home)
 assert len(matrix["rows"]) == 12
 for key, decisions in expected.items():
     assert f'name="rule" value="{key}"' in home
     name = key + ".yaml"
     rows = [r for r in matrix["rows"] if r["input"]["policy"] == name]
-    assert [r["input"]["arguments"]["path"] for r in rows] == [".", "new.txt", "note.txt"]
+    assert actions == [(r["input"]["arguments"]["path"], r["input"]["tool"]) for r in rows], name
     assert [r["preflight"]["allowed"] for r in rows] == decisions
     assert all(r["sha256"] == hashlib.sha256(policies[name].encode()).hexdigest() for r in rows)
 print("Precomputed playground matrix: pass")
