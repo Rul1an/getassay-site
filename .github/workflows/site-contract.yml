@@ -22,6 +22,9 @@ jobs:
       - name: Verify scoped security headers
         run: python3 scripts/test-site-headers-contract.py
 
+      - name: Verify demo discovery and video assets
+        run: python3 scripts/test-demo-page.py
+
       - name: Verify site contract workflow wiring
         run: python3 scripts/test-site-contract-workflow.py
 

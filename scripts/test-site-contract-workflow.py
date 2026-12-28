@@ -60,6 +60,7 @@ def main() -> None:
     header_commands = re.findall(r"(?m)^\s+run:\s*(.+?)\s*$", headers)
     assert header_commands == [
         "python3 scripts/test-site-headers-contract.py",
+        "python3 scripts/test-demo-page.py",
         "python3 scripts/test-site-contract-workflow.py",
         "python3 scripts/test-installer-live-drift-workflow.py",
     ], "headers job commands must stay exact"
