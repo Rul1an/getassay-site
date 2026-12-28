@@ -30,3 +30,26 @@ for field, attr in (("contentUrl", "src"), ("thumbnailUrl", "poster")):
     assert f'{attr}="{path[1:]}"' in (root / "index.html").read_text(), field
 assert "P_TOOL_NOT_ALLOWED" in page and "filesystem-replay.py" in page
 print("Filesystem demo discovery: pass")
+
+# These are excerpts of two recorded runs. Keep each decision with its own outcome.
+home = (root / "index.html").read_text()
+assert 'href="#playground"' in home and 'id="playground"' in home, "Missing playground entry"
+for choice, policy, decision, outcome in (
+    ("list", "[list_directory]", "deny", "new.txt was not created"),
+    ("write", "[list_directory, write_file]", "allow", "new.txt was created"),
+):
+    assert f'type="radio" name="policy" id="{choice}"' in home
+    assert f'for="{choice}"' in home
+    # Each selection must hide the opposite recording.
+    other = "write" if choice == "list" else "list"
+    assert f"#playground:has(#{choice}:checked) #{other}-run" in home, choice
+    match = re.search(rf'<article id="{choice}-run".*?</article>', home, re.S)
+    assert match, choice
+    run = " ".join(re.sub("<[^>]+>", " ", match[0]).split())
+    assert f"allow: {policy}" in run and outcome in run, choice
+    assert re.findall(r"(list_directory|write_file) (allow|deny)", run) == [
+        ("list_directory", "allow"), ("write_file", decision), ("list_directory", "allow")
+    ], choice
+    assert ("P_TOOL_NOT_ALLOWED" in run) == (decision == "deny")
+assert 'href="/demo/#repeat"' in home
+print("Recorded Filesystem runs: pass")
