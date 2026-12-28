@@ -40,6 +40,9 @@ for choice, policy, decision, outcome in (
 ):
     assert f'type="radio" name="policy" id="{choice}"' in home
     assert f'for="{choice}"' in home
+    # Each selection must hide the opposite recording.
+    other = "write" if choice == "list" else "list"
+    assert f"#playground:has(#{choice}:checked) #{other}-run" in home, choice
     match = re.search(rf'<article id="{choice}-run".*?</article>', home, re.S)
     assert match, choice
     run = " ".join(re.sub("<[^>]+>", " ", match[0]).split())
