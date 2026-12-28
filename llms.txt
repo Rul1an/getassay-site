@@ -1,10 +1,14 @@
 # Assay (getassay.dev)
 
-> Assay checks routed stdio MCP tool calls against a configured policy. It also verifies recorded evidence bundles offline.
+> Assay provides open-source MCP policy enforcement and verifiable evidence. It checks routed stdio MCP tool calls against a configured policy. It also verifies recorded evidence bundles offline.
 
 With an explicit tool allowlist, the enforcing wrapper rejects unlisted tools. Omitting the allowlist leaves tools permitted unless another rule denies the call. With `--decision-log` and `--event-source`, the wrapper records its policy decisions. Evidence of a server-side effect requires a separate observation.
 
 ## Docs
+
+- [Block MCP tool calls](https://docs.getassay.dev/guides/block-mcp-tool-calls/): Allow folder listings and block writes in Claude Code, Codex or Cursor using a local stdio wrapper.
+- [Detect tool definition changes](https://docs.getassay.dev/guides/detect-mcp-tool-drift/): Reproduce a pin mismatch and distinguish definition drift from missing observations.
+- [Verify MCP decisions offline](https://docs.getassay.dev/guides/verify-mcp-decisions-offline/): Verify an incident package and reject a truncated copy. A verified decision does not prove execution.
 
 - [Try the Filesystem MCP demo](https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code): On macOS or Linux, use the model-free replay with the Assay CLI, Node.js 24, npm and Python 3. List a folder, see Assay deny a write, then list again. The server itself refuses the parent directory after Assay allows the call.
 - [Troubleshoot a pinned tool](https://docs.getassay.dev/guides/own-server-pins/#when-a-pinned-tool-stops-working): For P_TOOL_UNOBSERVED, refresh all pages of the tool list in the same client session. For P_TOOL_DRIFT, stop and inspect the changed definition. Keep the pin in place during diagnosis.

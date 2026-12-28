@@ -4,17 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assay - Check MCP tool calls against a policy</title>
+    <title>Assay – Open-source MCP policy enforcement and verifiable evidence</title>
     <meta name="description"
-        content="Check routed stdio MCP tool calls against a policy and verify recorded evidence bundles offline.">
+        content="Use Assay to block unwanted MCP tool calls in Claude Code, Codex and Cursor. Detect changed tool definitions and verify recorded decisions offline.">
     <link rel="canonical" href="https://getassay.dev/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://getassay.dev/">
-    <meta property="og:title" content="Assay - Check MCP tool calls against a policy">
-    <meta property="og:description" content="Check routed stdio MCP tool calls against a policy and verify recorded evidence bundles offline.">
+    <meta property="og:title" content="Assay – Open-source MCP policy enforcement and verifiable evidence">
+    <meta property="og:description" content="Use Assay to block unwanted MCP tool calls in Claude Code, Codex and Cursor. Detect changed tool definitions and verify recorded decisions offline.">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Assay - Check MCP tool calls against a policy">
-    <meta name="twitter:description" content="Check routed stdio MCP tool calls against a policy and verify recorded evidence bundles offline.">
+    <meta name="twitter:title" content="Assay – Open-source MCP policy enforcement and verifiable evidence">
+    <meta name="twitter:description" content="Use Assay to block unwanted MCP tool calls in Claude Code, Codex and Cursor. Detect changed tool definitions and verify recorded decisions offline.">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -25,7 +25,7 @@
       "url": "https://getassay.dev",
       "sameAs": ["https://github.com/Rul1an/assay", "https://crates.io/crates/assay-cli"],
       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
-      "description": "Check routed stdio MCP tool calls against a policy and verify recorded evidence bundles offline.",
+      "description": "Use Assay to block unwanted MCP tool calls in Claude Code, Codex and Cursor. Detect changed tool definitions and verify recorded decisions offline.",
       "softwareHelp": "https://github.com/Rul1an/assay/blob/main/README.md",
       "license": "https://github.com/Rul1an/assay/blob/main/LICENSE"
     }
@@ -302,7 +302,7 @@
         </header>
 
         <section class="hero">
-            <div class="pill">runs offline • no telemetry • rust native</div>
+            <div class="pill">Open source • local stdio • offline verification</div>
             <h1>Check MCP tool calls<br>against a policy.</h1>
             <p class="subtitle">Allow a folder listing, block a file write and inspect both decisions.
                 Try the Filesystem MCP demo without an AI account.</p>
@@ -324,20 +324,23 @@
         <section class="features">
             <div class="card">
                 <div class="card-icon">⚡</div>
-                <h3>Local enforcement</h3>
-                <p>The stdio wrapper checks a routed tool request before forwarding it to the server.
-                    <a href="https://docs.getassay.dev/guides/own-server-pins/#when-a-pinned-tool-stops-working">Troubleshoot a blocked pinned tool</a>.</p>
+                <h3>Tool definition drift</h3>
+                <p>A tool can keep its name while its description changes. Pin the definition you reviewed.
+                    <a href="https://docs.getassay.dev/guides/own-server-pins/#when-a-pinned-tool-stops-working">Troubleshoot a blocked pinned tool</a>.
+                    <a href="https://docs.getassay.dev/guides/detect-mcp-tool-drift/">Detect tool definition changes</a>.</p>
             </div>
             <div class="card">
                 <div class="card-icon">🔒</div>
                 <h3>Tool allowlists</h3>
                 <p>An explicit allowlist restricts which tools can run through the wrapper. Without it, tools
-                    are permitted unless another rule denies the call.</p>
+                    are permitted unless another rule denies the call.
+                    <a href="https://docs.getassay.dev/guides/block-mcp-tool-calls/">Block MCP tool calls</a>.</p>
             </div>
             <div class="card">
                 <div class="card-icon">📦</div>
-                <h3>Evidence Bundles</h3>
-                <p>Run <code>assay evidence verify</code> on a saved bundle and review the result. With <code>--decision-log</code> and <code>--event-source</code>, the wrapper records its policy decisions. A server-side effect needs separate evidence.</p>
+                <h3>Offline verification</h3>
+                <p>Share a decision log as an incident package and check it offline. A server-side effect needs separate evidence.
+                    <a href="https://docs.getassay.dev/guides/verify-mcp-decisions-offline/">Verify MCP decisions offline</a>.</p>
             </div>
             <div class="card">
                 <div class="card-icon">🧪</div>
