@@ -62,7 +62,10 @@ repeat = page.split('<section id="repeat"')[-1].split('</section>')[0]
 assert 'href="/#playground"' in repeat, "No return to the comparison"
 # Setup adapted with fail-fast shell chaining from assay@33bbfa88c79aa898d81bfe939dc7ca8634836513
 # docs/guides/editor-mcp-recipe.md, Try the Filesystem server with Claude Code.
-setup = html.unescape(re.findall(r'<pre data-action="set up Filesystem"><code>(.*?)</code>', repeat, re.S)[0])
+markup = re.findall(r'<pre data-action="set up Filesystem"><code>(.*?)</code>', repeat, re.S)[0]
+# The CDN interprets raw package@version strings as addresses and masks them.
+assert not re.search(r"[\w-]@\d+\.", markup), "Separate version pins from package names for Cloudflare"
+setup = html.unescape(re.sub(r"</?span>", "", markup))
 assert hashlib.sha256(setup.encode()).hexdigest() == "65a447da4e25bae46c469a1b4104e65421e805831fcade4ccea06b3446432109"
 assert "Replay script saved" in repeat
 assert repeat.index("fresh") < repeat.index("curl -fsSL https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py") < repeat.index("(cd .. &amp;&amp;\n python3 filesystem-replay.py)")
