@@ -123,6 +123,7 @@
             .primary, .primary:hover { color: white; }
             #theme { display: none; }
         }
+        video a { display: inline-block; padding: 1rem; color: #60e8b8; }
         :root { color-scheme: light dark; }
         :root[data-theme="dark"] { color-scheme: dark; }
         :root[data-theme="light"] { color-scheme: light; }
@@ -153,8 +154,8 @@
                     <path d="m9 12 2 2 4-4" /></svg>Assay</a>
         <nav>
             <a href="#repeat">Run it locally</a>
-            <select id="theme" aria-label="Theme" title="Theme · Auto follows your device" hidden>
-                <option value="auto">◐ Auto</option>
+            <select id="theme" aria-label="Theme" title="Theme · System follows your device" hidden>
+                <option value="auto">System</option>
                 <option value="light">Light</option>
                 <option value="dark">Dark</option>
             </select>
@@ -189,7 +190,7 @@
         <section id="repeat" tabindex="-1">
             <h2>Run the blocked-write example locally</h2>
             <p>This replay uses the <strong>List only</strong> policy. You need macOS or Linux, Node.js 24 with npm,
-                Python 3 and an internet connection for setup. No AI account required.</p>
+                Python 3, curl and an internet connection for setup. No AI account required.</p>
             <a href="/#playground">Compare both policies</a>
             <div class="walkthrough">
                 <ol>
@@ -197,7 +198,7 @@
                         on your <code>PATH</code>. Run <code>assay version</code> and check for <code>9.3.0</code>.
                         <details>
                             <summary>Install 9.3.0 in a separate folder</summary>
-                            <p>This installs the CLI and MCP server for this terminal. The files stay in the temporary folder.</p>
+                            <p>Use <code>curl</code> and <code>tar</code> to install the CLI and MCP server for this terminal. The files stay in the temporary folder.</p>
                             <pre><code>bin=$(mktemp -d) &amp;&amp;
 curl -fsSL https://getassay.dev/install.sh -o "$bin/install.sh" &amp;&amp;
 ASSAY_VERSION=9.3.0 ASSAY_INSTALL_DIR="$bin" sh "$bin/install.sh" &amp;&amp;
@@ -208,10 +209,14 @@ assay version</code></pre>
                     <li><strong>Set up a fresh folder.</strong> Run only the first code block in the
                         <a href="https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code">Filesystem recipe</a>.
                         Stop at <code>pwd -P</code>. It prints the path to <code>files/</code>. Skip the Claude Code steps.</li>
-                    <li><strong>Save the script.</strong> Place <a href="https://docs.getassay.dev/guides/filesystem-replay.py">filesystem-replay.py</a>
-                        one folder above <code>files/</code>, next to <code>files-mcp.json</code>.</li>
+                    <li><strong>Save the script.</strong> From <code>files/</code>, download the
+                        <a href="https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py">9.3.0 replay script</a>
+                        next to <code>files-mcp.json</code>. Check that the download succeeds before continuing.
+                        <pre><code>(set -C &amp;&amp; curl -fsSL https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py &gt; ../filesystem-replay.py)</code></pre>
+                    </li>
                     <li><strong>Run once from <code>files/</code>.</strong> Each replay needs a fresh setup because Assay will not overwrite a decision log.
-                        <pre><code>(cd .. &amp;&amp; python3 filesystem-replay.py)</code></pre>
+                        <pre><code>(cd .. &amp;&amp;
+ python3 filesystem-replay.py)</code></pre>
                     </li>
                 </ol>
                 <div>
@@ -228,7 +233,7 @@ Parent listing: Assay allowed the call; Filesystem refused the path.</samp></pre
                         <summary>Missing script or existing log?</summary>
                         <p>From <code>files/</code>, check that both files are in the parent folder.</p>
                         <pre><code>ls ../files-mcp.json ../filesystem-replay.py</code></pre>
-                        <p>If only the script is missing, save it next to the configuration in step 3.
+                        <p>If only the script is missing, repeat step 3. If the download failed, restart at step 2.
                             If the configuration is missing or <code>decisions.ndjson</code> already exists, restart at step 2.
                             Keep the old log.</p>
                     </details>

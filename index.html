@@ -234,6 +234,7 @@
             .primary, .primary:hover { color: white; }
             #theme { display: none; }
         }
+        video a { display: inline-block; padding: 1rem; color: #60e8b8; }
         :root { color-scheme: light dark; }
         :root[data-theme="dark"] { color-scheme: dark; }
         :root[data-theme="light"] { color-scheme: light; }
@@ -271,8 +272,8 @@
             <nav>
                 <a href="https://github.com/Rul1an/assay">GitHub</a>
                 <a href="https://docs.getassay.dev">Docs</a>
-                <select id="theme" aria-label="Theme" title="Theme · Auto follows your device" hidden>
-                    <option value="auto">◐ Auto</option>
+                <select id="theme" aria-label="Theme" title="Theme · System follows your device" hidden>
+                    <option value="auto">System</option>
                     <option value="light">Light</option>
                     <option value="dark">Dark</option>
                 </select>

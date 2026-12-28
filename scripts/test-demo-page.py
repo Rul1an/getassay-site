@@ -55,9 +55,10 @@ assert 'href="/demo/#repeat"' in home
 print("Recorded Filesystem runs: pass")
 
 # A visitor arriving from either policy lands below the video and its log.
+assert '<section id="repeat"' in page
 repeat = page.split('<section id="repeat"')[-1].split('</section>')[0]
 assert 'href="/#playground"' in repeat, "No return to the comparison"
-assert repeat.index("fresh") < repeat.index("(cd .. &amp;&amp; python3 filesystem-replay.py)")
+assert repeat.index("fresh") < repeat.index("curl -fsSL https://raw.githubusercontent.com/Rul1an/assay/v9.3.0/docs/guides/filesystem-replay.py") < repeat.index("(cd .. &amp;&amp;\n python3 filesystem-replay.py)")
 assert "pwd -P" in repeat and "ls ../files-mcp.json ../filesystem-replay.py" in repeat
 assert """list_directory allow
 write_file deny P_TOOL_NOT_ALLOWED
