@@ -57,6 +57,13 @@ def main() -> None:
     html_csp = rules.get("/*.html", {}).get("content-security-policy")
     assert root_csp and root_csp == html_csp, "root and HTML routes must share one CSP"
 
+    check_policy(html, root_csp)
+    demo = (ROOT / "demo/index.html").read_text()
+    check_policy(demo, rules["/demo/"]["content-security-policy"])
+    print("site headers contract: pass")
+
+
+def check_policy(html: str, policy: str) -> None:
     required = {
         "default-src 'none'",
         "base-uri 'none'",
@@ -72,11 +79,9 @@ def main() -> None:
         "upgrade-insecure-requests",
         "worker-src 'none'",
     }
-    actual = {directive.strip() for directive in root_csp.split(";") if directive.strip()}
+    actual = {directive.strip() for directive in policy.split(";") if directive.strip()}
     assert actual == required, f"CSP drift:\nmissing={required - actual}\nextra={actual - required}"
-    assert "'unsafe-inline'" not in root_csp and "'unsafe-eval'" not in root_csp
-
-    print("site headers contract: pass")
+    assert "'unsafe-inline'" not in policy and "'unsafe-eval'" not in policy
 
 
 if __name__ == "__main__":

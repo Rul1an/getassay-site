@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Watch Assay block an MCP file write | 16-second demo</title>
+    <meta name="description" content="Watch Assay allow folder listings and block write_file on a local Filesystem MCP server. Inspect the decision log and repeat the demo without an AI account.">
+    <link rel="canonical" href="https://getassay.dev/demo/">
+    <link rel="icon" href="/assets/assay.svg" type="image/svg+xml">
+    <meta property="og:url" content="https://getassay.dev/demo/">
+    <meta property="og:type" content="video.other">
+    <meta property="og:title" content="Watch Assay block an MCP file write">
+    <meta property="og:description" content="See the policy decision, then check the folder. Replay the same three tool calls locally.">
+    <meta property="og:image" content="https://getassay.dev/assets/filesystem-replay-9-3.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      "url": "https://getassay.dev/demo/",
+      "name": "Watch Assay block an MCP file write",
+      "description": "Assay 9.3.0 allows a directory listing, denies write_file and allows a second listing. The Filesystem MCP server still lists only note.txt.",
+      "thumbnailUrl": "https://getassay.dev/assets/filesystem-replay-9-3.webp",
+      "contentUrl": "https://getassay.dev/assets/filesystem-replay-9-3.mp4",
+      "uploadDate": "2026-12-28",
+      "duration": "PT16S",
+      "inLanguage": "en"
+    }
+    </script>
+    <style>
+        @font-face {
+            font-family: "Space Grotesk";
+            font-weight: 300 700;
+            font-display: swap;
+            src: url("/assets/space-grotesk.woff2") format("woff2");
+        }
+        :root { color-scheme: dark; --mint: #60e8b8; --line: #303438; --white: #f5f7f8; }
+        * { box-sizing: border-box; }
+        body {
+            margin: auto;
+            width: min(91%, 1130px);
+            background: #0a0b0d;
+            color: #b7bec4;
+            font: 1.0625rem/1.6 system-ui, sans-serif;
+        }
+        header, .logo, figcaption, footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .6rem;
+        }
+        header { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+        h1, h2, .logo { font-family: "Space Grotesk", sans-serif; color: var(--white); line-height: 1.1; }
+        .logo { font-size: 1.7rem; font-weight: 700; text-decoration: none; letter-spacing: -.04em; }
+        h1 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.04em; margin: .8em 0 .65em; text-wrap: balance; }
+        h2 { font-size: 1.6rem; letter-spacing: -.03em; margin: 0 0 1rem; }
+        a { color: var(--mint); text-underline-offset: .22em; }
+        a:hover { color: white; }
+        :focus-visible { outline: 3px solid var(--mint); outline-offset: 4px; }
+        ::selection { background: var(--mint); color: #06120e; }
+        .replay { display: grid; grid-template-columns: minmax(0, 2fr) minmax(19rem, 1fr); gap: 4%; }
+        figure { margin: 0; }
+        video {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid #373e42;
+            border-radius: 14px;
+            background: #181a1f;
+        }
+        figcaption, footer { padding: .8rem 0; font-size: .92rem; flex-wrap: wrap; }
+        code { font: .94em Menlo, monospace; color: var(--white); overflow-wrap: anywhere; }
+        .log { list-style: none; padding: 0; }
+        .log li { border-top: 1px solid var(--line); padding: .85rem 0; }
+        .log code { display: block; color: var(--mint); font-weight: bold; margin-bottom: .35rem; }
+        .log .deny code { color: #ff958c; }
+        .log small { display: block; margin-top: .35rem; font-family: Menlo, monospace; }
+        #repeat { margin: 2rem 0; padding-top: 2rem; border-top: 1px solid var(--line); }
+        #repeat p, #repeat ol { max-width: 70ch; }
+        #repeat ol { padding-left: 1.35rem; }
+        #repeat li { padding: .4rem 0 .4rem .4rem; }
+        #repeat li::marker { color: var(--mint); }
+        footer { padding: 1.5rem 0; border-top: 1px solid var(--line); }
+        @media (max-width: 920px) {
+            body { max-width: 740px; }
+            .replay { display: block; }
+            section { margin-top: 1.6rem; }
+        }
+        @media (max-width: 600px) {
+            video:not(:fullscreen) { aspect-ratio: 1280 / 1080; object-fit: contain; object-position: top; }
+            figcaption { font-size: .85rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a class="logo" href="/"><img src="/assets/assay.svg" alt="" width="24" height="24">Assay</a>
+        <a href="#repeat">Run it locally</a>
+    </header>
+    <main>
+        <h1>Watch Assay block an MCP file write</h1>
+        <div class="replay">
+            <figure>
+                <video controls playsinline preload="metadata" width="1280" height="864"
+                    aria-label="Filesystem demo with Assay 9.3.0" aria-describedby="caption"
+                    poster="/assets/filesystem-replay-9-3.webp">
+                    <source src="/assets/filesystem-replay-9-3.mp4" type="video/mp4">
+                    <a href="/assets/filesystem-replay-9-3.mp4">Download the demo</a>
+                </video>
+                <figcaption id="caption">
+                    <span>16 seconds · Silent replay</span>
+                    <a href="/assets/filesystem-replay-9-3.mp4" download>Download MP4</a>
+                </figcaption>
+            </figure>
+            <section>
+                <h2>Decision log</h2>
+                <p>The policy allows only folder listings. These are the first three calls in <code>decisions.ndjson</code>.</p>
+                <ol class="log">
+                    <li><code>list_directory allow</code>The server lists one file, <b>note.txt</b>.</li>
+                    <li class="deny"><code>write_file deny</code>Assay blocks the request to create <b>new.txt</b> before forwarding it.
+                        <small>P_TOOL_NOT_ALLOWED</small></li>
+                    <li><code>list_directory allow</code>The server still lists only <b>note.txt</b>.</li>
+                </ol>
+            </section>
+        </div>
+        <section id="repeat">
+            <h2>Run it locally without an AI account</h2>
+            <p>Use macOS or Linux with Node.js 24, npm and Python 3. You need a network connection to install the tools.</p>
+            <ol>
+                <li>Put the <a href="https://github.com/Rul1an/assay/releases/tag/v9.3.0">Assay 9.3.0 CLI</a> on your PATH.
+                    Check that <code>assay version</code> prints <code>9.3.0</code>.</li>
+                <li>Run the <a href="https://docs.getassay.dev/guides/editor-mcp-recipe/#try-the-filesystem-server-with-claude-code">Filesystem setup block</a> in a new terminal.
+                    It creates the policy and leaves you in <code>files/</code>.</li>
+                <li>Save <a href="https://docs.getassay.dev/guides/filesystem-replay.py">filesystem-replay.py</a> in the parent directory next to <code>files-mcp.json</code>.
+                    From <code>files/</code>, run <code>(cd .. &amp;&amp; python3 filesystem-replay.py)</code> once.</li>
+                <li>Compare the output with the three decisions above. Run <code>ls</code> to check that only <code>note.txt</code> is present.</li>
+            </ol>
+            <p>The script makes a fourth call outside the video. Assay allows a listing of the parent directory, but the Filesystem server refuses that path. An allow decision records permission to forward a call. Check the server response for the result.</p>
+            <p>To repeat the test, start with a fresh setup. The wrapper refuses to overwrite the decision log.</p>
+        </section>
+    </main>
+    <footer>
+        <a href="https://docs.getassay.dev/guides/block-mcp-tool-calls/">Use your own MCP policy</a>
+        <a href="https://docs.getassay.dev/guides/verify-mcp-decisions-offline/">Verify decisions offline</a>
+    </footer>
+</body>
+</html>

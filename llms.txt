@@ -6,6 +6,8 @@ With an explicit tool allowlist, the enforcing wrapper rejects unlisted tools. O
 
 ## Docs
 
+- [Watch Assay block an MCP file write](https://getassay.dev/demo/): A 16-second replay, the first three policy decisions, and instructions to reproduce them without a model.
+
 - [Block MCP tool calls](https://docs.getassay.dev/guides/block-mcp-tool-calls/): Allow folder listings and block writes in Claude Code, Codex or Cursor using a local stdio wrapper.
 - [Detect tool definition changes](https://docs.getassay.dev/guides/detect-mcp-tool-drift/): Reproduce a pin mismatch and distinguish definition drift from missing observations.
 - [Verify MCP decisions offline](https://docs.getassay.dev/guides/verify-mcp-decisions-offline/): Verify an incident package and reject a truncated copy. A verified decision does not prove execution.
